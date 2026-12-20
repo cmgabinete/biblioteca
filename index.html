@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#140a06">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Biblioteca">
+<link rel="apple-touch-icon" href="icone-512.png"><link rel="icon" href="icone.png"><link rel="manifest" href="manifest.webmanifest">
+<title>Biblioteca</title>
+<style>
+:root{--noite:#140a06;--ouro:#e3bb74;--ouro-claro:#ffe9b8;--marfim:#f6ead2;--tinta:#2b1b10;
+  --livro:"Iowan Old Style","Goudy Old Style","Palatino Linotype",Palatino,serif;--ui:system-ui,"Segoe UI",sans-serif;
+  --suave:cubic-bezier(.2,0,0,1);--folha-ouro:linear-gradient(100deg,#b98a42,#f3d698 30%,#d2a55a 52%,#ffeec2 74%,#c2924a)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--noite);scrollbar-color:#6b4527 #140a06}
+body{color:var(--marfim);font-family:var(--ui);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--ouro-claro);outline-offset:4px;border-radius:4px}
+[hidden]{display:none!important}
+.ouro{background:var(--folha-ouro);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bt{min-height:46px;padding:0 22px;border-radius:8px;font-size:16px;font-weight:600;color:var(--tinta);background:var(--folha-ouro);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(90,50,10,.5),0 4px 14px rgba(0,0,0,.45);transition:filter .16s,transform .16s var(--suave)}
+.bt:active{transform:scale(.97)}
+.bt.leve{color:var(--marfim);background:rgba(255,233,190,.09);box-shadow:inset 0 0 0 1px rgba(227,187,116,.42);font-weight:500}
+@media(hover:hover){.bt:hover{filter:brightness(1.09)}}
+
+/* ---------- estante ---------- */
+#estante{--fila:400px;--lw:156px;--lh:236px;min-height:100dvh;overflow:hidden;position:relative;padding-top:env(safe-area-inset-top);background:linear-gradient(#1d0f08,#100804)}
+#topo{position:relative;z-index:3;display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;padding:16px 36px;min-height:82px;
+  background:linear-gradient(#2b170d,#190d07);box-shadow:inset 0 -2px 0 rgba(255,205,130,.28),0 14px 30px rgba(0,0,0,.55)}
+#topo h1{font:400 37px/1.1 var(--livro);letter-spacing:.01em;margin-right:auto;padding-block:2px}
+.madeira{background:url(estante.jpg) 50% 0/auto var(--fila);position:relative}
+#destaque{--fila:540px;--lw:232px;--lh:348px;height:var(--fila);padding:0 clamp(28px,7vw,104px);display:flex;gap:clamp(34px,6vw,84px)}
+#destaque .vaga{flex:none;width:var(--lw);position:relative}
+#destaque .texto{align-self:flex-start;margin-top:118px;max-width:560px;text-shadow:0 2px 12px rgba(0,0,0,.75)}
+#destaque h2{font:400 clamp(34px,4.6vw,56px)/1.08 var(--livro);color:var(--ouro-claro);text-wrap:balance;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;padding-bottom:4px}
+#destaque p{margin:16px 0 22px;font-size:17px;color:#f0dcb9}
+.fio{height:5px;border-radius:3px;background:rgba(0,0,0,.5);box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 1px 0 rgba(255,220,160,.16);margin-bottom:26px;max-width:400px;overflow:hidden}
+.fio i{display:block;height:100%;border-radius:3px;background:var(--folha-ouro)}
+#filas{list-style:none;padding:0 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(204px,1fr));grid-auto-rows:var(--fila)}
+#filas li{position:relative;min-width:0}
+.vaga-b{display:block;width:100%;height:100%;position:relative;text-align:center}
+.vol{position:absolute;z-index:0;left:50%;bottom:calc(var(--fila)*.246);width:var(--lw);height:var(--lh);margin-left:calc(var(--lw)/-2 - var(--g)/3);perspective:1300px}
+#destaque .vol{left:0;margin:0}
+.vol::before{content:"";position:absolute;left:-4%;right:-16%;bottom:-11px;height:22px;background:radial-gradient(50% 50%,rgba(0,0,0,.85),transparent);filter:blur(3px)}
+.vol::after{content:"";position:absolute;z-index:-1;left:8%;right:-22%;top:5%;bottom:0;background:rgba(0,0,0,.6);filter:blur(16px)}
+.corpo{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(-21deg);transition:transform .36s var(--suave)}
+.frente{position:absolute;inset:0;border-radius:2px 5px 5px 2px;overflow:hidden;background:#3a2418;transform:translateZ(calc(var(--g)/2))}
+.frente img{width:100%;height:100%;object-fit:cover;display:block}
+.frente::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 0 rgba(255,236,200,.5),inset -1px 0 0 rgba(255,236,200,.18),inset 0 -14px 22px rgba(0,0,0,.32);
+  background:linear-gradient(90deg,rgba(255,255,255,.2) 0,rgba(0,0,0,.05) 2.2%,rgba(0,0,0,.42) 5.4%,rgba(255,255,255,.13) 7.4%,transparent 11%),linear-gradient(168deg,rgba(255,232,190,.3),transparent 34%)}
+.miolo{position:absolute;top:5px;bottom:5px;right:calc(var(--g)/-2);width:var(--g);transform:rotateY(90deg) translateZ(-5px);
+  background:linear-gradient(rgba(255,226,170,.25),rgba(40,20,5,.5)),repeating-linear-gradient(90deg,#f3e6c8 0 1px,#c9b48a 1px 2px)}
+.tras{position:absolute;inset:0;border-radius:2px 5px 5px 2px;background:#1d0f08;transform:translateZ(calc(var(--g)/-2))}
+.fita{position:absolute;right:15%;top:-4px;width:8%;height:31%;transform:translateZ(calc(var(--g)/2 + 1px));clip-path:polygon(0 0,100% 0,100% 100%,50% 93%,0 100%);
+  background:linear-gradient(90deg,#8d1522,#cf3040 45%,#a31b2a)}
+.vol.sai .corpo{transform:rotateY(0) translateZ(60px)}
+@media(hover:hover){.vaga-b:hover .corpo,#destaque .vaga:hover .corpo{transform:rotateY(-9deg) translateZ(26px)}}
+.placa{position:absolute;left:12px;right:12px;top:calc(var(--fila)*.8);text-shadow:0 1px 3px #000}
+.placa b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:400 18px/1.2 var(--livro);color:var(--ouro-claro)}
+.placa small{display:block;margin-top:3px;font-size:13.5px;color:#d9c19a}
+.atrad .frente img{filter:grayscale(.6) brightness(.62)}
+.anel{position:absolute;inset:auto 0 7% 0;display:grid;place-items:center;transform:translateZ(calc(var(--g)/2 + 2px))}
+.anel svg{width:44%;overflow:visible;filter:drop-shadow(0 3px 8px #000)}
+.anel circle{fill:none;stroke-width:5}
+.anel text{font:400 25px var(--livro);fill:var(--ouro-claro);text-anchor:middle;dominant-baseline:central}
+.anel circle+circle{transition:stroke-dashoffset .6s linear}
+#aviso{padding:18px 36px;font-size:16px;line-height:1.5;background:#1d0f08;overflow-wrap:anywhere}
+#vazia{height:540px;--fila:540px;display:flex;flex-direction:column;align-items:center;padding:150px 28px 0;text-align:center;text-shadow:0 2px 12px #000}
+#vazia h2{font:400 44px/1.15 var(--livro);color:var(--ouro-claro)}
+#vazia p{margin:14px 0 26px;font-size:17px;line-height:1.5;max-width:44ch}
+#resto{position:absolute;left:0;right:0;height:3000px}
+@media(max-width:620px){
+  #topo{padding:12px 20px}#topo h1{font-size:31px}
+  #estante{--lw:132px;--lh:200px}#filas{padding:0 6px;grid-template-columns:1fr 1fr}
+  #destaque{--fila:500px;--lw:148px;--lh:224px;padding:0 20px;gap:34px}#destaque .texto{margin-top:140px}#destaque h2{font-size:29px}#destaque p{font-size:15px}
+}
+
+/* ---------- janelas ---------- */
+dialog{margin:auto;border:0;padding:34px 36px 30px;width:min(480px,calc(100vw - 32px));color:var(--tinta);border-radius:10px;text-align:center;
+  background:radial-gradient(120% 90% at 50% 0,#fffaec,#f0dfbd);box-shadow:inset 0 0 0 7px #f8ecd2,inset 0 0 0 8px #c69a52,0 30px 80px rgba(0,0,0,.7)}
+dialog::backdrop{background:rgba(12,5,2,.72);backdrop-filter:blur(5px)}
+dialog[open]{animation:abre .28s var(--suave)}
+@keyframes abre{from{opacity:0;transform:translateY(14px) scale(.97)}}
+dialog h2{font:400 31px/1.15 var(--livro);overflow-wrap:anywhere}
+dialog p{margin:12px 0 22px;font-size:16px;line-height:1.5;color:#54402c;overflow-wrap:anywhere}
+dialog .bt{width:100%;margin-top:10px}
+dialog .bt.leve{color:#4a3018;background:none;box-shadow:inset 0 0 0 1px rgba(120,78,26,.5)}
+dialog :focus-visible{outline-color:#7b4a12}
+#qr{width:210px;height:210px;display:block;margin:0 auto 14px;mix-blend-mode:multiply}
+#endereco{font:400 23px/1.2 var(--livro);user-select:all;-webkit-user-select:all;margin-bottom:18px}
+#entrada input{display:block;width:100%;min-height:48px;margin-bottom:10px;padding:0 14px;font:400 17px var(--ui);color:var(--tinta);
+  background:#fffdf6;border:0;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(120,78,26,.45),inset 0 2px 3px rgba(90,50,10,.12)}
+#entrada input:focus{outline:2px solid #7b4a12;outline-offset:1px}
+#entrada .falha{color:#8d1522;margin:4px 0 0;min-height:1.5em}
+#larga{position:fixed;inset:14px;z-index:50;border:2px dashed var(--ouro);border-radius:14px;background:rgba(20,10,6,.86);display:grid;place-items:center;font:400 40px var(--livro);color:var(--ouro-claro);pointer-events:none}
+
+/* ---------- leitor ---------- */
+#leitor{position:fixed;inset:0;overflow:hidden;touch-action:pinch-zoom;user-select:none;-webkit-user-select:none;
+  background:radial-gradient(75% 65% at 50% 38%,rgba(255,196,116,.26),transparent 70%),linear-gradient(rgba(16,8,4,.5),rgba(10,5,2,.84)),url(estante.jpg) 50% 8%/auto 300%}
+#livro{position:absolute;left:50%;top:50%;perspective:2600px;transition:translate .45s var(--suave)}
+#pasta{position:absolute;border-radius:7px;background:linear-gradient(90deg,#4b1220,#6f1c2e 47%,#3b0d18 50%,#6f1c2e 53%,#4b1220);
+  box-shadow:0 26px 60px rgba(0,0,0,.65),0 4px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,210,190,.3);transition:inset .45s var(--suave)}
+.resma{position:absolute;top:2px;bottom:-3px;background:repeating-linear-gradient(90deg,#efe0c0 0 1px,#bfa97d 1px 2px);border-radius:1px}
+.lado{position:absolute;top:0;height:100%;overflow:hidden}
+.lado.tem{background:#fcf5e6}
+.lado img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.lado::after{content:"";position:absolute;inset:0;pointer-events:none}
+.duplo #esq.tem::after{background:linear-gradient(270deg,rgba(62,34,10,.46),rgba(62,34,10,.13) 5%,transparent 15%,rgba(255,255,255,.22) 24%,transparent 46%)}
+.duplo #dir.tem::after{background:linear-gradient(90deg,rgba(62,34,10,.46),rgba(62,34,10,.13) 5%,transparent 15%,rgba(255,255,255,.22) 24%,transparent 46%)}
+#livro:not(.duplo) #dir::after{background:linear-gradient(90deg,rgba(62,34,10,.22),transparent 5%)}
+#sombra{position:absolute;top:0;height:100%;pointer-events:none;opacity:0}
+#folha{position:absolute;top:0;height:100%;transform-style:preserve-3d}
+.tira{position:absolute;top:0;height:100%;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform}
+.face{position:absolute;inset:0 -.6px 0 0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fcf5e6 no-repeat}
+.face::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(46 22 6/var(--a,0)),rgb(46 22 6/var(--b,0)))}
+.face.v{transform:rotateY(180deg)}
+.barra{position:absolute;left:0;right:0;z-index:5;display:flex;align-items:center;gap:18px;background:linear-gradient(#2b170d,#1a0d07);transition:transform .3s var(--suave),visibility .3s}
+#cima{top:0;padding:calc(9px + env(safe-area-inset-top)) 20px 9px;box-shadow:inset 0 -1px 0 rgba(227,187,116,.4),0 10px 26px rgba(0,0,0,.5)}
+#baixo{bottom:0;padding:8px 28px calc(8px + env(safe-area-inset-bottom));box-shadow:inset 0 1px 0 rgba(227,187,116,.4),0 -10px 26px rgba(0,0,0,.5)}
+#volta{flex:none}
+#nome{font:400 22px/1.25 var(--livro);color:var(--ouro-claro);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#conta{font:400 18px var(--livro);min-width:112px;text-align:right}
+#cursor{flex:1;min-width:0;height:44px;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+#cursor::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--ouro) var(--k,0%),rgba(255,233,190,.2) var(--k,0%))}
+#cursor::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3d0,#d9ab5e 60%,#9c6f2c);box-shadow:0 2px 8px rgba(0,0,0,.6)}
+.limpo #cima{transform:translateY(-110%);visibility:hidden}
+.limpo #baixo{transform:translateY(110%);visibility:hidden}
+#erro{position:absolute;inset:auto 20px 96px;z-index:6;text-align:center;background:var(--marfim);color:var(--tinta);padding:14px;border-radius:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main id="estante">
+  <header id="topo"><h1 class="ouro">Biblioteca</h1>
+    <button class="bt leve pc" id="online" hidden>Pôr online</button><button class="bt leve pc" id="ipad" hidden>Ligar o iPad</button><button class="bt pc" id="juntar" hidden>Juntar livro</button></header>
+  <p id="aviso" role="status" hidden></p>
+  <section id="destaque" class="madeira" hidden></section>
+  <section id="vazia" class="madeira" hidden><h2>A estante está à espera</h2><p id="vaziatxt"></p><button class="bt pc" id="juntar2" hidden>Juntar o primeiro livro</button></section>
+  <ul id="filas" class="madeira"></ul>
+  <div id="resto" class="madeira" aria-hidden="true"></div>
+</main>
+
+<section id="leitor" aria-label="Leitor" hidden>
+  <div class="barra" id="cima"><button class="bt leve" id="volta">Estante</button><span id="nome"></span></div>
+  <div id="livro"><div id="pasta"></div><div class="resma" id="resE"></div><div class="resma" id="resD"></div>
+    <div class="lado" id="esq"></div><div class="lado" id="dir"></div><div id="sombra"></div><div id="folha" hidden></div></div>
+  <p id="erro" role="alert" hidden>Não consegui carregar a página. Confirma que a Biblioteca está ligada no PC.</p>
+  <div class="barra" id="baixo"><input type="range" id="cursor" min="1" aria-label="Página"><span id="conta"></span></div>
+</section>
+
+<input type="file" id="ficheiro" accept="application/pdf,.pdf" hidden>
+<div id="larga" hidden>Larga aqui o livro</div>
+<dialog id="dnovo" aria-labelledby="dtit"><h2 id="dtit"></h2><p id="dtxt"></p>
+  <button class="bt" id="btrad">Traduzir para português</button><button class="bt leve" id="bja">Já está em português</button><button class="bt leve" id="bnao">Cancelar</button></dialog>
+<dialog id="dentra" aria-labelledby="det"><h2 id="det">Biblioteca</h2><p id="detxt">Entra com a tua conta para veres os livros.</p>
+  <form id="entrada"><input type="email" id="email" autocomplete="username" placeholder="Email" aria-label="Email" required>
+  <input type="password" id="senha" autocomplete="current-password" placeholder="Palavra-passe" aria-label="Palavra-passe" required>
+  <button class="bt" id="bentra">Entrar</button><p class="falha" role="alert" id="efalha"></p></form>
+  <button class="bt leve" id="bdesiste" hidden>Agora não</button></dialog>
+<dialog id="dipad" aria-labelledby="dit"><h2 id="dit">Ler no iPad</h2><p>Aponta a câmara do iPad a este código. Funciona nas redes Wi-Fi de casa, com o PC ligado.</p>
+  <span id="qrv"></span><div id="endereco"></div>
+  <button class="bt" id="bcop">Copiar link</button><button class="bt leve" id="bfecha">Fechar</button></dialog>
+
+<script src="supabase.min.js"></script>
+<script>
+const NUVEM=location.protocol==='https:'||location.search.includes('nuvem'); // na internet; no PC e na rede de casa fala com o servidor local
+const sb=window.supabase?supabase.createClient('https://ymygiryeahzhmxgljsek.supabase.co','sb_publishable_tl02rSVlKvUrrC2-Lx2fAg_vVX99lNz'):null;
+const $=i=>document.getElementById(i), calmo=matchMedia('(prefers-reduced-motion:reduce)'), CAB={'X-Biblioteca':'1'};
+class Fotos extends Map{ // liberta as páginas desenhadas no aparelho
+  delete(k){ const m=this.get(k); if(m&&m.src.startsWith('blob:')) URL.revokeObjectURL(m.src); return super.delete(k); }
+  clear(){ for(const k of [...this.keys()]) this.delete(k); }
+}
+let dados={livros:[],trabalhos:[],maus:[]}, retrato='', L=null, p=0, duplo=false, W=0, H=0, imgs=new Fotos(), vira=null, relogio;
+
+/* ---------- estante ---------- */
+async function carregar(){
+  if(NUVEM) return carregarNuvem();
+  let t;
+  try{ t=await (await fetch('/api/livros')).text(); }
+  catch{ avisar('Não consegui ligar à biblioteca. Confirma que está ligada no PC e que estás no Wi-Fi de casa.'); retrato=''; return; }
+  if(t===retrato) return;
+  const novo=JSON.parse(t), soPct=retrato&&chaves(novo)===chaves(dados);
+  retrato=t; dados=novo;
+  if(soPct) dados.trabalhos.forEach(t=>progresso(t)); else if(!L) desenhar();
+  if(!soPct) sincronizar();
+}
+const chaves=d=>JSON.stringify([d.livros,d.maus,d.link,d.trabalhos.map(t=>[t.id,t.erro])]);
+function avisar(t){ $('aviso').textContent=t; $('aviso').hidden=!t; }
+function el(tag,classe,texto){ const e=document.createElement(tag); if(classe)e.className=classe; if(texto)e.textContent=texto; return e; }
+function volume(b){
+  const v=el('div','vol'), c=el('div','corpo'), f=el('div','frente'), i=new Image();
+  v.style.setProperty('--g',Math.round(Math.min(44,16+(b.paginas||200)/14))+'px');
+  i.alt=''; if(NUVEM) urlDe(b.capa).then(u=>i.src=u,()=>{}); else i.src=`/capa/${b.id}?v=${b.v}`; f.append(i); c.append(el('div','tras'),el('div','miolo'),f);
+  if(b.pos>0) c.append(el('div','fita'));
+  v.append(c); return v;
+}
+function abrir(b,v){ v.classList.add('sai'); setTimeout(()=>{ location.hash=b.id; v.classList.remove('sai'); },calmo.matches?0:300); }
+const onde=b=>b.pos>0?`Página ${b.pos+1} de ${b.paginas}`:`${b.paginas} ${b.paginas===1?'página':'páginas'}`;
+function desenhar(){
+  const {livros,trabalhos,maus,link}=dados, pc=!!link;
+  document.querySelectorAll('.pc').forEach(e=>e.hidden=!pc);
+  avisar(maus.length?`Não consegui abrir: ${maus.join(', ')}`:'');
+  $('vazia').hidden=livros.length+trabalhos.length>0;
+  $('vaziatxt').textContent=pc?'Junta um PDF e ele aparece aqui com capa. Se estiver noutra língua, a Biblioteca traduz.':'Assim que houver livros no PC, aparecem aqui.';
+  const d=[...livros].sort((a,b)=>b.lido-a.lido)[0], D=$('destaque'); D.hidden=!d;
+  if(d){
+    const vaga=el('button','vaga'), v=volume(d), t=el('div','texto'), b=el('button','bt',d.pos>0?'Continuar a ler':'Começar a ler');
+    vaga.setAttribute('aria-label','Abrir '+d.titulo); vaga.tabIndex=-1; vaga.append(v); vaga.onclick=b.onclick=()=>abrir(d,v);
+    t.append(el('h2','',d.titulo), el('p','',onde(d)));
+    if(d.pos>0){ const f=el('div','fio'), i=el('i'); i.style.width=Math.max(2,(d.pos+1)/d.paginas*100)+'%'; f.append(i); t.append(f); }
+    t.append(b); D.replaceChildren(vaga,t);
+  }
+  $('filas').replaceChildren(...trabalhos.map(emCurso),...livros.filter(b=>b!==d).map(b=>{
+    const li=el('li'), a=el('button','vaga-b'), v=volume(b), pl=el('div','placa');
+    pl.append(el('b','',b.titulo),el('small','',onde(b))); a.append(v,pl); a.onclick=()=>abrir(b,v); li.append(a); return li;
+  }));
+}
+function emCurso(t){
+  const li=el('li'), a=el(t.erro&&dados.link?'button':'div','vaga-b atrad'), v=volume(t), pl=el('div','placa'), r=el('div','anel');
+  li.id='t'+t.id;
+  r.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" stroke="rgba(0,0,0,.55)"/><circle cx="50" cy="50" r="44" stroke="#f0cd8a" stroke-linecap="round" pathLength="100" stroke-dasharray="100" transform="rotate(-90 50 50)"/><text x="50" y="51"></text></svg>';
+  v.firstChild.append(r); pl.append(el('b','',t.titulo),el('small')); a.append(v,pl); li.append(a);
+  if(t.erro&&dados.link) a.onclick=async()=>{ await fetch('/api/repetir',{method:'POST',headers:CAB}); carregar(); };
+  progresso(t,li); return li;
+}
+function progresso(t,li=$('t'+t.id)){
+  if(!li) return;
+  li.querySelector('circle+circle').style.strokeDashoffset=100-t.pct;
+  li.querySelector('text').textContent=t.erro?'!':t.pct+'%';
+  li.querySelector('small').textContent=t.erro?t.erro+(dados.link?' Toca para tentar outra vez.':''):t.msg;
+}
+
+/* ---------- juntar livros e ligar o iPad (só no PC) ---------- */
+let escolhido=null;
+function perguntar(f){
+  if(!f||!dados.link) return;
+  escolhido=f; $('dtit').textContent=f.name.replace(/\.pdf$/i,''); $('dtxt').textContent='Este livro precisa de ser traduzido?';
+  $('btrad').hidden=$('bja').hidden=false; $('bnao').textContent='Cancelar'; $('dnovo').showModal();
+}
+async function enviar(traduzir){
+  $('dtxt').textContent='A pôr na estante'; $('btrad').hidden=$('bja').hidden=true;
+  let erro='';
+  try{ const r=await fetch(`/api/novo?nome=${encodeURIComponent(escolhido.name)}&traduzir=${traduzir?1:0}`,{method:'POST',headers:CAB,body:escolhido}); if(!r.ok) erro=await r.text()||'Este PDF é grande demais.'; }
+  catch{ erro='Não consegui ler este ficheiro.'; }
+  if(erro){ $('dtxt').textContent=erro; $('bnao').textContent='Fechar'; return; }
+  $('dnovo').close(); carregar();
+}
+$('juntar').onclick=$('juntar2').onclick=()=>$('ficheiro').click();
+$('ficheiro').onchange=e=>{ perguntar(e.target.files[0]); e.target.value=''; };
+$('btrad').onclick=()=>enviar(true); $('bja').onclick=()=>enviar(false); $('bnao').onclick=()=>$('dnovo').close();
+$('ipad').onclick=()=>{ const q=new Image(); q.id='qr'; q.alt='Código QR com o endereço da biblioteca'; q.src='/qr.png?'+dados.link; $('qrv').replaceChildren(q); $('endereco').textContent=dados.link; $('bcop').textContent='Copiar link'; $('dipad').showModal(); };
+$('bfecha').onclick=()=>$('dipad').close();
+$('bcop').onclick=()=>{ getSelection().selectAllChildren($('endereco')); $('bcop').textContent=document.execCommand('copy')?'Link copiado':'Copia o link com Ctrl+C'; };
+addEventListener('dragover',e=>{ e.preventDefault(); if(dados.link&&!L) $('larga').hidden=false; });
+addEventListener('dragleave',e=>{ if(!e.relatedTarget) $('larga').hidden=true; });
+addEventListener('drop',e=>{ e.preventDefault(); $('larga').hidden=true; if(!L) perguntar(e.dataTransfer.files[0]); });
+
+/* ---------- na internet: livros na nuvem privada, guardados no aparelho para ler sem rede ---------- */
+const lerPos=()=>{ try{ return JSON.parse(localStorage.bibPos||'{}'); }catch{ return {}; } };
+let entrou=null;
+function pedirEntrada(pc){
+  $('detxt').textContent=pc?'Entra com a conta da nuvem para os livros ficarem disponíveis no iPad fora de casa.':'Entra com a tua conta para veres os livros.';
+  $('bdesiste').hidden=!pc; $('efalha').textContent='';
+  if(!$('dentra').open) $('dentra').showModal();
+  return new Promise(ok=>entrou=ok);
+}
+$('entrada').onsubmit=async e=>{
+  e.preventDefault(); $('bentra').disabled=true; $('efalha').textContent='';
+  const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('senha').value});
+  $('bentra').disabled=false;
+  if(error){ $('efalha').textContent=/fetch|network/i.test(error.message)?'Sem ligação à internet.':'Email ou palavra-passe errados.'; return; }
+  $('senha').value=''; $('dentra').close(); entrou?.(true);
+};
+$('bdesiste').onclick=()=>{ $('dentra').close(); entrou?.(false); };
+$('dentra').addEventListener('cancel',e=>{ if(NUVEM) e.preventDefault(); });
+
+const pedidos=new Map();
+function ficheiro(caminho){ // do armazenamento privado; fica no aparelho para ler sem internet
+  if(!pedidos.has(caminho)){
+    const pr=(async()=>{
+      const c=await caches.open('bib-livros'), k=new Request('/f/'+caminho);
+      const r=await c.match(k);
+      if(r) return r.blob();
+      const {data,error}=await sb.storage.from('biblioteca').download(caminho); if(error) throw error;
+      await c.put(k,new Response(data)); return data;
+    })();
+    pedidos.set(caminho,pr); pr.catch(()=>pedidos.delete(caminho));
+  }
+  return pedidos.get(caminho);
+}
+const urls=new Map();
+function urlDe(caminho){
+  if(!urls.has(caminho)){ const u=ficheiro(caminho).then(b=>URL.createObjectURL(b)); urls.set(caminho,u); u.catch(()=>urls.delete(caminho)); }
+  return urls.get(caminho);
+}
+
+async function carregarNuvem(){
+  const {data:{session},error:semRede}=await sb.auth.getSession();
+  if(!session&&!semRede&&navigator.onLine){ await pedirEntrada(false); return carregarNuvem(); }
+  let livros, lidos;
+  try{
+    const [a,b]=await Promise.all([sb.from('livros_bib').select('id,titulo,paginas,forma,ficheiro,capa'),sb.from('leituras_bib').select('livro,pagina,lido')]);
+    if(a.error||b.error) throw a.error||b.error;
+    livros=a.data; lidos=b.data; localStorage.bibLista=JSON.stringify({livros,lidos});
+  }catch{
+    try{ ({livros,lidos}=JSON.parse(localStorage.bibLista)); }catch{ avisar('Sem internet. Os livros aparecem aqui assim que houver ligação.'); return; }
+  }
+  const q=lerPos(), nuvem=new Map(lidos.map(r=>[r.livro,[r.pagina,r.lido]]));
+  const lista=livros.map(b=>{
+    const [pos,quando]=[q[b.id],nuvem.get(b.id)].filter(Boolean).sort((x,y)=>Date.parse(y[1])-Date.parse(x[1]))[0]||[0,0];
+    return {...b,v:b.ficheiro,pos:Math.min(pos,b.paginas-1),lido:Date.parse(quando)/1e3||0};
+  }).sort((a,b)=>a.titulo.localeCompare(b.titulo,'pt'));
+  const t=JSON.stringify(lista);
+  avisar('');
+  if(t!==retrato){ retrato=t; dados={livros:lista,trabalhos:[],maus:[]}; if(!L) desenhar(); }
+  enviarPos(); guardarTodos(lista);
+}
+async function enviarPos(){
+  const q=lerPos(), ids=new Set(dados.livros.map(b=>b.id)), linhas=Object.entries(q).filter(([id])=>ids.has(id)).map(([livro,[pagina,lido]])=>({livro,pagina,lido}));
+  if(!linhas.length) return;
+  await sb.from('leituras_bib').upsert(linhas);
+  // as posições ficam também guardadas aqui, para continuar sem internet; vale sempre a mais recente
+}
+let aGuardar=false;
+async function guardarTodos(lista){ // traz todos os livros para o aparelho e apaga os que saíram da estante
+  if(aGuardar) return; aGuardar=true;
+  try{
+    for(const b of lista){ await ficheiro(b.capa).catch(()=>{}); await ficheiro(b.ficheiro).catch(()=>{}); }
+    const c=await caches.open('bib-livros'), fica=new Set(lista.flatMap(b=>['/f/'+b.capa,'/f/'+b.ficheiro]));
+    for(const k of await c.keys()) if(!fica.has(decodeURI(new URL(k.url).pathname))) c.delete(k);
+  }finally{ aGuardar=false; }
+}
+let pdfjsP=null, pdf=null;
+const pdfjs=()=>pdfjsP||=new Promise((ok,falha)=>{
+  const s=document.createElement('script'); s.src='pdf.min.js';
+  s.onload=()=>{ pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js'; ok(); }; s.onerror=()=>{ pdfjsP=null; falha(); }; document.head.append(s);
+});
+function documento(){
+  if(!pdf||pdf.id!==L.id){
+    const f=L.ficheiro, eu={id:L.id};
+    eu.d=(async()=>{ await pdfjs(); return pdfjsLib.getDocument({data:new Uint8Array(await (await ficheiro(f)).arrayBuffer())}).promise; })();
+    eu.d.catch(()=>{ if(pdf===eu) pdf=null; }); pdf=eu;
+  }
+  return pdf.d;
+}
+async function desenharPagina(i,w){ // como no PC: a página desenhada em papel creme
+  const pg=await (await documento()).getPage(i+1), vp=pg.getViewport({scale:w/pg.getViewport({scale:1}).width});
+  const c=document.createElement('canvas'), x=c.getContext('2d'); c.width=Math.round(vp.width); c.height=Math.round(vp.height);
+  x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height);
+  await pg.render({canvasContext:x,viewport:vp}).promise;
+  x.globalCompositeOperation='multiply'; x.fillStyle='#fcf5e6'; x.fillRect(0,0,c.width,c.height);
+  x.globalCompositeOperation='screen'; x.fillStyle='#1f1812'; x.fillRect(0,0,c.width,c.height);
+  return URL.createObjectURL(await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9)));
+}
+
+/* ---------- no PC: envia para a nuvem os livros da estante ---------- */
+let aEnviar=false, falhou=false;
+async function sincronizar(){
+  if(NUVEM||!dados.link||!sb||aEnviar) return;
+  const {data:{session}}=await sb.auth.getSession();
+  $('online').textContent=session?'Online':'Pôr online';
+  if(!session) return;
+  aEnviar=true; falhou=false;
+  try{
+    const {data:la,error}=await sb.from('livros_bib').select('id,ficheiro,capa'); if(error) throw error;
+    const ja=new Map(la.map(r=>[r.id,r]));
+    for(const b of dados.livros){
+      const f=`livros/${b.id}-${b.v}.pdf`, c=`capas/${b.id}-${b.v}.jpg`, velho=ja.get(b.id);
+      if(velho?.ficheiro===f) continue;
+      $('online').textContent='A pôr online…';
+      const pdf=await (await fetch(`/livro/${b.id}`)).blob(), capa=await (await fetch(`/capa/${b.id}?v=${b.v}`)).blob();
+      for(const [k,x] of [[f,pdf],[c,capa]]){ const r=await sb.storage.from('biblioteca').upload(k,x,{upsert:true,contentType:x.type}); if(r.error) throw r.error; }
+      const r=await sb.from('livros_bib').upsert({id:b.id,titulo:b.titulo,paginas:b.paginas,forma:b.forma,ficheiro:f,capa:c,tamanho:pdf.size}); if(r.error) throw r.error;
+      if(velho) await sb.storage.from('biblioteca').remove([velho.ficheiro,velho.capa]);
+    }
+    const aqui=new Set(dados.livros.map(b=>b.id)), sai=la.filter(r=>!aqui.has(r.id));
+    if(sai.length&&!dados.maus.length){ // tirado da estante no PC: sai também da nuvem
+      const r=await sb.from('livros_bib').delete().in('id',sai.map(r=>r.id)); if(r.error) throw r.error;
+      await sb.storage.from('biblioteca').remove(sai.flatMap(r=>[r.ficheiro,r.capa]));
+    }
+    $('online').textContent='Online';
+  }catch{ falhou=true; $('online').textContent='Online: falhou, tento outra vez'; }
+  aEnviar=false;
+}
+$('online').onclick=async()=>{ const {data:{session}}=await sb.auth.getSession(); if(session||await pedirEntrada(true)) sincronizar(); };
+setInterval(()=>{ if(!NUVEM) sincronizar(); },300000);
+
+/* ---------- leitor ---------- */
+// página simples: p é a página visível. Livro aberto: p é par, a página da direita; a da esquerda é p-1.
+const passo=()=>duplo?2:1, limite=()=>duplo?L.paginas-L.paginas%2:L.paginas-1;
+const existe=i=>i>=0&&i<L.paginas, visivel=()=>duplo?Math.max(0,p-1):p, N=18, tiras=[];
+for(let i=0,pai=$('folha');i<N;i++){ const t=el('div','tira'), f=el('div','face'), v=el('div','face v'); t.append(f,v); pai.append(t); tiras.push({t,f,v}); pai=t; }
+function img(i){
+  if(!existe(i)) return null;
+  if(!imgs.has(i)){
+    const m=new Image(), w=Math.ceil(Math.min(2200,W*devicePixelRatio)/200)*200; m.alt=`Página ${i+1}`;
+    m.pronta=(NUVEM?desenharPagina(i,w).then(u=>m.src=u):Promise.resolve(m.src=`/pagina/${L.id}/${i}?w=${w}&v=${L.v}`))
+      .then(()=>m.decode()).then(()=>true,()=>{ imgs.delete(i); return false; });
+    imgs.set(i,m);
+  }
+  return imgs.get(i);
+}
+function por(onde,i){ const m=img(i); $(onde).replaceChildren(...(m?[m]:[])); $(onde).classList.toggle('tem',!!m); }
+function medir(){
+  if(!L) return;
+  const pag=visivel(), w=innerWidth, h=innerHeight, f=L.forma;
+  duplo=w>h&&w>=640&&L.paginas>1;
+  const mx=duplo?34:w>600?22:0, my=w>600?20:0;
+  H=Math.floor(Math.min(h-my*2,(w-mx*2)/(duplo?2:1)/f)); W=Math.floor(H*f);
+  p=duplo?pag+pag%2:pag;
+  const b=$('livro'), T=W*(duplo?2:1), l=W/N; b.style.cssText=`width:${T}px;height:${H}px;margin:${-H/2}px 0 0 ${-T/2}px`;
+  b.className=duplo?'duplo':''; $('esq').hidden=!duplo;
+  $('esq').style.cssText=`left:0;width:${W}px`; $('dir').style.cssText=`left:${duplo?W:0}px;width:${W}px`;
+  tiras.forEach(({t},i)=>{ t.style.width=l+'px'; t.style.left=(i?l:0)+'px'; });
+  $('folha').style.left=(duplo?W:0)+'px'; $('folha').style.width=W+'px';
+  $('folha').hidden=true; vira=null; imgs.clear(); mostrar();
+}
+function mostrar(){
+  if(duplo) por('esq',p-1);
+  por('dir',p); centrar(p); contar(); $('sombra').style.opacity=0;
+  for(const d of [1,-1,2,-2,3,-3]) img(p+d);           // deixa as vizinhas prontas
+  for(const i of imgs.keys()) if(Math.abs(i-p)>8) imgs.delete(i);
+}
+function centrar(q){ // capa e contracapa ficam ao centro; a resma mostra quanto falta ler
+  const ini=duplo&&q===0, fim=duplo&&q>=L.paginas, k=Math.min(1,q/Math.max(1,L.paginas-1)), g=Math.min(9,2+L.paginas/45);
+  $('livro').style.translate=(ini?-W/2:fim?W/2:0)+'px';
+  $('pasta').style.inset=`-9px ${fim?W-4:-11}px -9px ${ini?W-4:duplo?-11:-4}px`;
+  const e=duplo&&!ini?k*g:0, d=fim?0:(1-k)*g;
+  $('resE').style.cssText=`left:${-e}px;width:${e}px`; $('resD').style.cssText=`right:${-d}px;width:${d}px`;
+}
+function contar(){
+  const n=visivel()+1, dois=duplo&&p>0&&p<L.paginas;
+  $('conta').textContent=`${dois?n+'–'+(n+1):n} de ${L.paginas}`; $('cursor').value=n; trilho();
+}
+function trilho(){ const c=$('cursor'); c.style.setProperty('--k',(c.value-1)/Math.max(1,c.max-1)*100+'%'); }
+function gravar(){
+  L.pos=visivel(); L.lido=Date.now()/1e3; clearTimeout(relogio);
+  if(NUVEM){ const q=lerPos(); q[L.id]=[L.pos,new Date().toISOString()]; localStorage.bibPos=JSON.stringify(q); relogio=setTimeout(enviarPos,600); return; }
+  const corpo=JSON.stringify({id:L.id,p:L.pos});
+  relogio=setTimeout(()=>fetch('/api/pos',{method:'POST',headers:CAB,body:corpo,keepalive:true}).catch(()=>{}),400);
+}
+function forrar(qual,i){ // cola a imagem da página às tiras da folha
+  const m=img(i), l=W/N, r=m?m.naturalWidth/m.naturalHeight:1, w=Math.min(W,H*r), h=w/r, x=(W-w)/2, y=(H-h)/2;
+  tiras.forEach((t,k)=>{
+    const s=t[qual].style, c=qual==='f'?k:N-1-k;
+    s.backgroundImage=m?`url("${m.src}")`:'none'; s.backgroundSize=`${w}px ${h}px`; s.backgroundPosition=`${x-c*l+(qual==='v'?.6:0)}px ${y}px`;
+  });
+}
+function angulo(a){ // 0 = folha pousada à direita, 180 = virada para a esquerda; a ponta vai à frente e a folha curva
+  vira.a=a; const c=Math.min(64*Math.sin(a*Math.PI/180)*(1-.72*a/180),2*a,2*(180-a)), base=a-c/2, d=c/(N-1), l=W/N;
+  let x=0;
+  tiras.forEach(({t,f,v},i)=>{
+    const g=base+d*i, r=g*Math.PI/180; x+=Math.cos(r)*l;
+    t.style.transform=`rotateY(${-(i?d:base)}deg)`;
+    for(const [face,ini,fim] of [[f,g-d/2,g+d/2],[v,180-g-d/2,180-g+d/2]]){ // sombra contínua de uma tira para a outra
+      const s=x=>(.34*(1-Math.cos(Math.min(Math.max(x,0),90)*Math.PI/180))).toFixed(3);
+      face.style.setProperty('--a',s(face===f?ini:fim)); face.style.setProperty('--b',s(face===f?fim:ini));
+    }
+  });
+  const s=$('sombra').style, larg=Math.min(W,Math.abs(x)+W*.12); // sombra que a folha deixa nas páginas
+  s.width=larg+'px'; s.left=(duplo?W:0)-(x<0?larg:0)+'px'; s.opacity=x<0&&!duplo?0:Math.sin(a*Math.PI/180)*.5;
+  s.background=`linear-gradient(${x<0?270:90}deg,rgba(40,18,4,.75),rgba(40,18,4,.45) 80%,transparent)`;
+}
+async function pegar(d){
+  const np=p+d*passo();
+  if(vira||np<0||np>limite()) return null;
+  const eu=vira={d,np,a:d>0?0:180};
+  const novas=(duplo?[np-1,np,p-1,p]:[np,p]).filter(existe).map(i=>img(i).pronta);
+  const ok=(await Promise.all(novas)).every(Boolean);
+  if(vira!==eu) return null;
+  $('erro').hidden=ok;
+  if(!ok){ vira=null; return null; }
+  forrar('f',Math.min(p,np)); forrar('v',duplo?Math.max(p,np)-1:-1);
+  angulo(eu.a); $('folha').hidden=false;
+  if(duplo) d>0?por('dir',np):por('esq',np-1); else por('dir',Math.max(p,np));
+  return eu;
+}
+function largar(aceita){
+  const eu=vira, fim=(eu.d>0)===aceita?180:0, de=eu.a, t0=performance.now(), ms=calmo.matches?0:Math.max(160,680*Math.abs(fim-de)/180);
+  eu.solta=true; if(aceita) centrar(eu.np);
+  const passa=t=>{
+    if(vira!==eu) return;
+    const k=ms?Math.max(0,Math.min(1,(t-t0)/ms)):1, s=de===0||de===180?(k<.5?4*k**3:1-(2-2*k)**3/2):1-(1-k)**3;
+    angulo(de+(fim-de)*s);
+    if(k<1) return requestAnimationFrame(passa);
+    if(aceita) p=eu.np;
+    vira=null; mostrar(); $('folha').hidden=true; if(aceita) gravar();
+  };
+  requestAnimationFrame(passa);
+}
+async function virar(d){ if(await pegar(d)) largar(true); }
+
+/* dedo ou rato: arrastar leva a folha, toque nos lados vira, toque ao meio mostra os controlos */
+let dedo=null;
+const ampliado=()=>window.visualViewport&&visualViewport.scale>1.05;
+$('leitor').addEventListener('pointerdown',e=>{
+  if(e.target.closest('.barra')) return;
+  if(!e.isPrimary||ampliado()){ dedo=null; return; }
+  dedo={id:e.pointerId,x:e.clientX,t:e.timeStamp,dx:0};
+});
+addEventListener('pointermove',async e=>{
+  if(!dedo||e.pointerId!==dedo.id) return;
+  const eu=dedo; eu.dx=e.clientX-eu.x;
+  if(!eu.pede&&Math.abs(eu.dx)>10){ eu.pede=true; const v=await pegar(eu.dx<0?1:-1); eu.v=v; if(v&&eu.fim!==undefined) largar(eu.fim); }
+  if(eu.v&&vira===eu.v&&!eu.v.solta){
+    const k=Math.min(1,Math.max(0,-eu.dx*eu.v.d/(W*(duplo?1.7:1)))); angulo(eu.v.d>0?k*180:180-k*180);
+  }
+});
+function solta(e){
+  if(!dedo||e.pointerId!==dedo.id) return;
+  const eu=dedo; dedo=null;
+  if(eu.pede){
+    const rapido=Math.abs(eu.dx)/(e.timeStamp-eu.t)>.35, d=eu.v?eu.v.d:0;
+    eu.fim=e.type==='pointerup'&&(rapido||Math.abs(eu.dx)>W*.3);
+    if(eu.v&&vira===eu.v){ if(-eu.dx*d<=0) eu.fim=false; largar(eu.fim); }
+    return;
+  }
+  if(e.type!=='pointerup') return;
+  const k=e.clientX/innerWidth;
+  if(k<.28) virar(-1); else if(k>.72) virar(1); else $('leitor').classList.toggle('limpo');
+}
+addEventListener('pointerup',solta); addEventListener('pointercancel',solta);
+addEventListener('keydown',e=>{
+  if(!L||e.target===$('cursor')) return;
+  if(e.key==='ArrowRight'||e.key==='PageDown') virar(1);
+  else if(e.key==='ArrowLeft'||e.key==='PageUp') virar(-1);
+  else if(e.key==='Escape') location.hash='';
+});
+$('cursor').oninput=e=>{ $('conta').textContent=`${e.target.value} de ${L.paginas}`; trilho(); };
+$('cursor').onchange=e=>{ const n=e.target.value-1; vira=null; $('folha').hidden=true; p=duplo?n+n%2:n; mostrar(); gravar(); };
+$('volta').onclick=()=>{ location.hash=''; };
+addEventListener('resize',()=>{ if(L&&!ampliado()) medir(); });
+
+function rota(){
+  const b=dados.livros.find(b=>b.id===location.hash.slice(1));
+  $('estante').hidden=!!b; $('leitor').hidden=!b;
+  if(!b){ L=null; vira=null; imgs.clear(); document.title='Biblioteca'; desenhar(); scrollTo(0,0); return; }
+  L=b; duplo=false; p=Math.min(b.pos,b.paginas-1); document.title=b.titulo;
+  $('nome').textContent=b.titulo; $('cursor').max=b.paginas; $('erro').hidden=true; $('leitor').classList.remove('limpo');
+  medir(); gravar(); setTimeout(()=>{ if(L===b) $('leitor').classList.add('limpo'); },2500);
+}
+addEventListener('hashchange',rota);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!L) carregar(); });
+setInterval(()=>{ if(!document.hidden&&!L) carregar(); },NUVEM?60000:4000);
+if(NUVEM){ $('erro').textContent='Não consegui abrir esta página.'; if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js'); navigator.storage?.persist?.(); }
+carregar().then(rota);
+</script>
+</body>
+</html>

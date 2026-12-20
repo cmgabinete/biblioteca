@@ -1,0 +1,2 @@
+{"name": "Biblioteca", "short_name": "Biblioteca", "start_url": "./", "display": "standalone",
+ "background_color": "#140a06", "theme_color": "#140a06", "icons": [{"src": "icone-512.png", "sizes": "512x512", "type": "image/png"}]}
