@@ -136,7 +136,7 @@ dialog .falha{color:#8d1522;margin:4px 0 0;min-height:1.5em}
 .face::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(46 22 6/var(--a,0)),rgb(46 22 6/var(--b,0)))}
 .face.v{transform:rotateY(180deg)}
 /* modo noite: papel escuro, sem brilhos à volta */
-#leitor.noite{--papel:#1a130d;background:linear-gradient(rgba(8,4,2,.86),rgba(5,3,1,.95)),url(estante.jpg) 50% 8%/auto 300%}
+#leitor.noite{background:linear-gradient(rgba(8,4,2,.86),rgba(5,3,1,.95)),url(estante.jpg) 50% 8%/auto 300%}
 .noite #pasta{background:linear-gradient(90deg,#2a0a12,#3b0f19 47%,#1f070c 50%,#3b0f19 53%,#2a0a12);box-shadow:0 26px 60px rgba(0,0,0,.65)}
 .noite .resma{background:repeating-linear-gradient(90deg,#3a2d20 0 1px,#1d150e 1px 2px)}
 #leitor.noite #livro.duplo #esq.tem::after{background:linear-gradient(270deg,rgba(0,0,0,.6),rgba(0,0,0,.2) 5%,transparent 15%)}
@@ -146,7 +146,28 @@ dialog .falha{color:#8d1522;margin:4px 0 0;min-height:1.5em}
 #cima{top:0;padding:calc(9px + env(safe-area-inset-top)) 20px 9px;box-shadow:inset 0 -1px 0 rgba(227,187,116,.4),0 10px 26px rgba(0,0,0,.5)}
 #baixo{bottom:0;padding:8px 28px calc(8px + env(safe-area-inset-bottom));box-shadow:inset 0 1px 0 rgba(227,187,116,.4),0 -10px 26px rgba(0,0,0,.5)}
 #volta{flex:none}
-#bnoite{flex:none;margin-left:auto}
+#baj{flex:none;margin-left:auto;font:400 23px/1 var(--livro);padding:0 18px}
+#baj[aria-expanded=true]{color:var(--tinta);background:var(--folha-ouro)}
+/* letra e papel */
+#ajustes{position:absolute;z-index:6;top:calc(74px + env(safe-area-inset-top));right:20px;width:min(372px,calc(100vw - 24px));padding:20px 22px 22px;border-radius:12px;color:var(--marfim);
+  background:linear-gradient(#2f1a0f,#1c0f08);box-shadow:inset 0 0 0 1px rgba(227,187,116,.42),0 18px 44px rgba(0,0,0,.6);transform-origin:calc(100% - 34px) 0;transition:opacity .18s,transform .22s var(--suave),visibility .22s}
+#ajustes.fora{opacity:0;visibility:hidden;transform:scale(.96)}
+#ajustes h3{font:400 19px/1.2 var(--livro);color:var(--ouro-claro)}
+#ajustes h3:not(:first-child){margin-top:22px}
+#letras{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;margin-top:12px;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(227,187,116,.42);background:rgba(255,233,190,.06)}
+#letras button{height:56px;font-family:var(--livro);color:var(--ouro-claro);border-radius:10px;transition:background .16s}
+#letras button:active{background:rgba(255,233,190,.16)}
+#letras button:disabled{opacity:.3;cursor:default;background:none}
+#bmenos{font-size:19px}#bmais{font-size:31px}
+#quanto{text-align:center;font-size:16px;border:solid rgba(227,187,116,.3);border-width:0 1px;line-height:32px}
+#ltxt{margin-top:10px;font-size:14px;line-height:1.4;color:#e4cfa9}
+#papeis{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:12px}
+#papeis button{aspect-ratio:1/1.22;border-radius:4px 7px 7px 4px;font:400 21px/1 var(--livro);box-shadow:inset 0 0 0 1px rgba(227,187,116,.45),inset 5px 0 6px -4px rgba(0,0,0,.4)}
+#papeis button[aria-checked=true]{outline:2px solid var(--ouro);outline-offset:3px}
+#papeis button:focus-visible{outline:3px solid var(--ouro-claro);outline-offset:3px}
+#qual{margin-top:12px;font-size:14px;color:#e4cfa9;text-align:center}
+#espera{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 26px;border-radius:10px;font:400 22px/1.2 var(--livro);white-space:nowrap;color:var(--ouro-claro);background:#24130b;box-shadow:inset 0 0 0 1px rgba(227,187,116,.42),0 10px 28px rgba(0,0,0,.5)}
+#leitor.compor #livro{visibility:hidden}
 #nome{min-width:0;font:400 22px/1.25 var(--livro);color:var(--ouro-claro);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #conta{font:400 18px var(--livro);min-width:112px;text-align:right}
 #cursor{flex:1;min-width:0;height:44px;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
@@ -170,7 +191,14 @@ dialog .falha{color:#8d1522;margin:4px 0 0;min-height:1.5em}
 </main>
 
 <section id="leitor" aria-label="Leitor" hidden>
-  <div class="barra" id="cima"><button class="bt leve" id="volta">Estante</button><span id="nome"></span><button class="bt leve" id="bnoite">Modo noite</button></div>
+  <div class="barra" id="cima"><button class="bt leve" id="volta">Estante</button><span id="nome"></span><button class="bt leve" id="baj" aria-label="Letra e papel" aria-expanded="false" aria-controls="ajustes">Aa</button></div>
+  <div id="ajustes" class="fora" role="group" aria-label="Letra e papel">
+    <h3>Tamanho da letra</h3>
+    <div id="letras"><button id="bmenos" aria-label="Letra mais pequena">A</button><span id="quanto" role="status"></span><button id="bmais" aria-label="Letra maior">A</button></div>
+    <p id="ltxt" role="status" hidden></p>
+    <h3 id="htom">Papel</h3><div id="papeis" role="radiogroup" aria-labelledby="htom"></div><p id="qual"></p>
+  </div>
+  <p id="espera" role="status" hidden>A preparar o livro…</p>
   <div id="livro"><div id="pasta"></div><div class="resma" id="resE"></div><div class="resma" id="resD"></div>
     <div class="lado" id="esq"></div><div class="lado" id="dir"></div><div id="sombra"></div><div id="folha" hidden></div></div>
   <p id="erro" role="alert" hidden>Não consegui carregar a página. Confirma que a Biblioteca está ligada no PC.</p>
@@ -411,14 +439,14 @@ function documento(){
 }
 async function desenharPagina(i,w){ // como no PC: a página desenhada em papel creme
   const pg=await (await documento()).getPage(i+1), vp=pg.getViewport({scale:w/pg.getViewport({scale:1}).width});
-  const escuro=noite, letras=(await pg.getTextContent()).items.reduce((n,t)=>n+t.str.trim().length,0);
+  const {papel,tinta:cor}=tomDe(), escuro=noite(), letras=(await pg.getTextContent()).items.reduce((n,t)=>n+t.str.trim().length,0);
   const c=document.createElement('canvas'), x=c.getContext('2d'); c.width=Math.round(vp.width); c.height=Math.round(vp.height);
   x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height);
   await pg.render({canvasContext:x,viewport:vp}).promise;
   const tinta=(modo,cor)=>{ x.globalCompositeOperation=modo; x.fillStyle=cor; x.fillRect(0,0,c.width,c.height); };
   if(letras<20){ if(escuro) tinta('multiply','#a89a84'); }        // página só com imagem: escurece, sem a pôr em negativo
-  else if(escuro){ tinta('difference','#fff'); tinta('multiply','#d8c6a4'); tinta('screen','#1a130d'); }
-  else{ tinta('multiply','#fcf5e6'); tinta('screen','#1f1812'); }
+  else if(escuro){ tinta('difference','#fff'); tinta('multiply',cor); tinta('screen',papel); }
+  else{ tinta('multiply',papel); tinta('screen',cor); }
   return URL.createObjectURL(await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9)));
 }
 
@@ -434,7 +462,7 @@ async function sincronizar(){
     const {data:la,error}=await sb.from('livros_bib').select('id,ficheiro,capa,titulo'); if(error) throw error;
     const ja=new Map(la.map(r=>[r.id,r]));
     for(const b of dados.livros){
-      const f=`livros/${b.id}-${b.v}.pdf`, c=`capas/${b.id}-${b.cv}.jpg`, titulo=b.autor?b.titulo+'\n'+b.autor:b.titulo, velho=ja.get(b.id);
+      const f=`livros/${b.id}-${b.v}${dados.texto?'-t':''}.pdf`, c=`capas/${b.id}-${b.cv}.jpg`, titulo=b.autor?b.titulo+'\n'+b.autor:b.titulo, velho=ja.get(b.id);
       const envia=[]; if(velho?.ficheiro!==f) envia.push([f,`/livro/${b.id}`]); if(velho?.capa!==c) envia.push([c,`/capa/${b.id}?v=${b.cv}`]);
       if(!envia.length&&velho.titulo===titulo) continue;
       $('online').textContent='A pôr online…';
@@ -461,29 +489,132 @@ $('online').onclick=async()=>{ const {data:{session}}=await sb.auth.getSession()
 setInterval(()=>{ if(!NUVEM) sincronizar(); },300000);
 
 /* ---------- leitor ---------- */
+const TONS=[['Branco','#ffffff','#16120e'],['Creme','#fcf5e6','#1f1812'],['Sépia','#ead9b8','#2a1c10'],['Penumbra','#4a3d30','#efe0c4'],['Noite','#1a130d','#d8c6a4'],['Preto','#000000','#b09f84']];
+const LETRAS=[.85,1,1.15,1.3,1.5,1.75,2,2.3], ORIG=1;              // 1 = as páginas do PDF como estão
+const escolha=(k,max,normal)=>{ const n=parseInt(localStorage[k]??''); return n>=0&&n<=max?n:normal; };
+let tom=escolha('bibTom',TONS.length-1,localStorage.bibNoite==='1'?4:1), letra=escolha('bibLetra',LETRAS.length-1,ORIG);
+const tomDe=()=>({papel:TONS[tom][1],tinta:TONS[tom][2]}), noite=()=>tom>2;
+
+/* outra letra: o texto do livro é composto de novo, em medidas de uma página com 420 de largura */
+let fluxo=null, fio=null;                                         // fluxo: páginas compostas (null = PDF); fio: [página do PDF, parágrafo, palavra] onde se vai
+const LV='"Iowan Old Style","Charis SIL","Palatino Linotype",Palatino,Georgia,serif', regua=document.createElement('canvas').getContext('2d'), largs=new Map();
+function largura(t,h){ // em relação ao tamanho da letra
+  const k=(h?'#':'')+t; let v=largs.get(k);
+  if(v===undefined){ regua.font=`${h?600:400} 100px ${LV}`; largs.set(k,v=regua.measureText(t).width/100); }
+  return v;
+}
+const textos=new Map();
+function textoDe(b){ // null quando o livro só tem imagens ou ainda não traz o texto
+  if(!textos.has(b.id+b.v)){
+    const pr=(async()=>{
+      let t;
+      if(NUVEM){ const a=(await (await documento()).getAttachments())?.['texto.json']; t=a?JSON.parse(new TextDecoder().decode(a.content)):null; }
+      else{ const r=await fetch(`/texto/${b.id}?v=${b.v}`); if(!r.ok) throw Error(r.status); t=await r.json(); }
+      if(t) for(const it of t.itens) if(it[0]==='img'){ it.foto=new Image(); it.foto.src=it[1]; }
+      return t;
+    })();
+    textos.clear(); textos.set(b.id+b.v,pr); pr.catch(()=>textos.delete(b.id+b.v));
+  }
+  return textos.get(b.id+b.v);
+}
+function paginar({capa,itens},k,forma){
+  const alt=420/forma, mx=k>1.4?30:40, cw=420-2*mx, topo=k>1.4?36:45, ch=alt-topo-48, fs=12*k, pgs=[]; let pg, y;
+  const nova=(i,w)=>{ pg={ini:[i,w],pecas:[],fs}; pgs.push(pg); y=0; };
+  if(capa) pgs.push({capa:true,ini:[-1,0]});
+  nova(0,0);
+  itens.forEach((it,i)=>{
+    if(it[0]==='img'){
+      const e=Math.min(1,cw/it[3],ch/it[4]), w=it[3]*e, h=it[4]*e;
+      if(y&&y+h>ch) nova(i,0);
+      pg.pecas.push({foto:it.foto,x:(420-w)/2,y:topo+y,w,h}); y+=h+fs*.6; return;
+    }
+    const h=it[0]==='h', f=h?Math.min(fs*1.4,34):fs, lh=f*1.42, esp=largura(' ',h)*f, ws=[];
+    for(let w of it[1].split(' ')){ // palavra maior do que a linha: parte-se
+      while(w.length>1&&largura(w,h)*f>cw){ let n=w.length-1; while(n>1&&largura(w.slice(0,n),h)*f>cw) n--; ws.push(w.slice(0,n)); w=w.slice(n); }
+      ws.push(w);
+    }
+    if(h){ if(y) y+=fs*1.8; if(y+lh+fs*1.42*3>ch) nova(i,0); }
+    for(let a=0;a<ws.length;){
+      const ent=!h&&a===0?fs*1.17:0; let n=a, soma=0;
+      while(n<ws.length){ const w=largura(ws[n],h)*f, q=soma+w+(n-a)*esp; if(n>a&&q>cw-ent) break; soma+=w; n++; }
+      if(y&&y+lh>ch+.1) nova(i,a);
+      const vaos=n-a-1, sobra=cw-ent-soma, just=k<=1.4&&!h&&n<ws.length&&vaos>0&&sobra/vaos<esp*4; // com letra grande, alinhar dos dois lados abria buracos
+      const v=just?sobra/vaos:esp; let x=h?(420-soma-vaos*esp)/2:mx+ent; const pal=[];
+      for(;a<n;a++){ pal.push([ws[a],x]); x+=largura(ws[a],h)*f+v; }
+      pg.pecas.push({pal,y:topo+y+f*1.05,f,h}); y+=lh;
+    }
+    y+=h?fs:fs*.42;
+  });
+  return pgs;
+}
+async function desenharTexto(i,w){
+  const pg=fluxo[i], c=document.createElement('canvas'), x=c.getContext('2d'), alt=420/L.forma, {papel,tinta}=tomDe();
+  await Promise.all(pg.pecas.map(q=>q.foto?.decode().catch(()=>{})));
+  c.width=w; c.height=Math.round(w/L.forma); x.scale(w/420,w/420);
+  x.fillStyle=papel; x.fillRect(0,0,420,alt+1); x.fillStyle=tinta;
+  for(const q of pg.pecas){
+    if(q.foto){ if(!q.foto.naturalWidth) continue; x.globalAlpha=noite()?.7:1; x.drawImage(q.foto,q.x,q.y,q.w,q.h); x.globalAlpha=1; continue; }
+    x.font=`${q.h?600:400} ${q.f}px ${LV}`; for(const [t,px] of q.pal) x.fillText(t,px,q.y);
+  }
+  x.font=`400 10px ${LV}`; x.textAlign='center'; x.globalAlpha=.7; x.fillText(i+1,210,alt-20);
+  return URL.createObjectURL(await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92)));
+}
+const antes=(a,b)=>a[0]-b[0]||a[1]-b[1];
+function paginaDoFio(){ // onde está agora o sítio em que se ia
+  if(!fluxo) return Math.min(fio[0],L.paginas-1);
+  let q=fio.slice(1);
+  if(!q.length){ if(fio[0]===0) return 0; const i=fluxo.itens.findIndex(t=>t[2]>=fio[0]); q=[i<0?fluxo.itens.length-1:i,0]; }
+  let n=0; while(n+1<fluxo.length&&antes(fluxo[n+1].ini,q)<=0) n++;
+  return n;
+}
+let vez=0;
+async function compor(){ // aplica a letra escolhida ao livro aberto
+  const b=L, eu=++vez, k=LETRAS[letra]; let t=null, falha='';
+  if(letra!==ORIG){
+    const pr=textoDe(b), devagar=setTimeout(()=>{ if(eu===vez) $('espera').hidden=false; },250);
+    try{ t=await pr; if(!t) falha=NUVEM?'Este livro ainda não permite mudar a letra. Abre a Biblioteca no PC com internet para o atualizar.':'Este livro só tem imagens, por isso a letra não muda.'; }
+    catch{ falha='Não consegui preparar o texto deste livro. Tenta outra vez.'; }
+    clearTimeout(devagar);
+  }
+  if(L!==b||eu!==vez) return false;
+  $('espera').hidden=true; $('ltxt').textContent=falha; $('ltxt').hidden=!falha;
+  fluxo=t?paginar(t,k,b.forma):null; if(fluxo) fluxo.itens=t.itens;
+  vira=null; duplo=false; p=paginaDoFio(); $('cursor').max=tot(); $('leitor').classList.remove('compor'); medir(); return true;
+}
+
 // página simples: p é a página visível. Livro aberto: p é par, a página da direita; a da esquerda é p-1.
-const passo=()=>duplo?2:1, limite=()=>duplo?L.paginas-L.paginas%2:L.paginas-1;
-const existe=i=>i>=0&&i<L.paginas, visivel=()=>duplo?Math.max(0,p-1):p, N=18, tiras=[];
+const tot=()=>fluxo?fluxo.length:L.paginas, passo=()=>duplo?2:1, limite=()=>duplo?tot()-tot()%2:tot()-1;
+const existe=i=>i>=0&&i<tot(), visivel=()=>duplo?Math.max(0,p-1):p, N=18, tiras=[];
 for(let i=0,pai=$('folha');i<N;i++){ const t=el('div','tira'), f=el('div','face'), v=el('div','face v'); t.append(f,v); pai.append(t); tiras.push({t,f,v}); pai=t; }
 function img(i){
   if(!existe(i)) return null;
   if(!imgs.has(i)){
     const m=new Image(), w=Math.ceil(Math.min(2200,W*devicePixelRatio)/200)*200; m.alt=`Página ${i+1}`;
-    m.pronta=(NUVEM?desenharPagina(i,w).then(u=>m.src=u):Promise.resolve(m.src=`/pagina/${L.id}/${i}?w=${w}&v=${L.v}${noite?'&noite=1':''}`))
+    m.pronta=(fluxo&&!fluxo[i].capa?desenharTexto(i,w).then(u=>m.src=u):NUVEM?desenharPagina(i,w).then(u=>m.src=u):Promise.resolve(m.src=`/pagina/${L.id}/${i}?w=${w}&v=${L.v}&papel=${tomDe().papel.slice(1)}&tinta=${tomDe().tinta.slice(1)}`))
       .then(()=>m.decode()).then(()=>true,()=>{ imgs.delete(i); return false; });
     imgs.set(i,m);
   }
   return imgs.get(i);
 }
 function por(onde,i){ const m=img(i); $(onde).replaceChildren(...(m?[m]:[])); $(onde).classList.toggle('tem',!!m); }
-let noite=localStorage.bibNoite==='1';
-function luz(){ $('leitor').classList.toggle('noite',noite); $('bnoite').textContent=noite?'Modo dia':'Modo noite'; }
-$('bnoite').onclick=()=>{ noite=!noite; localStorage.bibNoite=noite?'1':''; luz(); medir(); };
+/* painel da letra e do papel */
+function luz(){
+  $('leitor').classList.toggle('noite',noite()); $('leitor').style.setProperty('--papel',tomDe().papel);
+  [...$('papeis').children].forEach((b,i)=>{ b.setAttribute('aria-checked',i===tom); b.tabIndex=i===tom?0:-1; }); $('qual').textContent=TONS[tom][0];
+  $('bmenos').disabled=letra===0; $('bmais').disabled=letra===LETRAS.length-1; $('quanto').textContent=letra===ORIG?'Original':Math.round(LETRAS[letra]*100)+'%';
+}
+function mudarTom(i){ tom=i; localStorage.bibTom=i; luz(); if(L) medir(); }
+function mudarLetra(d){ letra=Math.max(0,Math.min(LETRAS.length-1,letra+d)); localStorage.bibLetra=letra; luz(); compor(); }
+TONS.forEach(([nome,papel,tinta],i)=>{ const b=el('button','','Aa'); b.setAttribute('role','radio'); b.setAttribute('aria-label',nome); b.style.cssText=`background:${papel};color:${tinta}`; b.onclick=()=>mudarTom(i); $('papeis').append(b); });
+$('papeis').onkeydown=e=>{ const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key]; if(!d) return; e.preventDefault(); mudarTom((tom+d+TONS.length)%TONS.length); $('papeis').children[tom].focus(); };
+$('bmenos').onclick=()=>mudarLetra(-1); $('bmais').onclick=()=>mudarLetra(1);
+const painel=abre=>{ $('ajustes').classList.toggle('fora',!abre); $('baj').setAttribute('aria-expanded',abre); }, aberto=()=>!$('ajustes').classList.contains('fora');
+$('baj').onclick=()=>painel(!aberto());
 luz();
 function medir(){
   if(!L) return;
   const pag=visivel(), w=innerWidth, h=innerHeight, f=L.forma;
-  duplo=w>h&&w>=640&&L.paginas>1;
+  duplo=w>h&&w>=640&&tot()>1;
   const mx=duplo?34:w>600?22:0, my=w>600?20:0;
   H=Math.floor(Math.min(h-my*2,(w-mx*2)/(duplo?2:1)/f)); W=Math.floor(H*f);
   p=duplo?pag+pag%2:pag;
@@ -501,19 +632,24 @@ function mostrar(){
   for(const i of imgs.keys()) if(Math.abs(i-p)>8) imgs.delete(i);
 }
 function centrar(q){ // capa e contracapa ficam ao centro; a resma mostra quanto falta ler
-  const ini=duplo&&q===0, fim=duplo&&q>=L.paginas, k=Math.min(1,q/Math.max(1,L.paginas-1)), g=Math.min(9,2+L.paginas/45);
+  const ini=duplo&&q===0, fim=duplo&&q>=tot(), k=Math.min(1,q/Math.max(1,tot()-1)), g=Math.min(9,2+tot()/45);
   $('livro').style.translate=(ini?-W/2:fim?W/2:0)+'px';
   $('pasta').style.inset=`-9px ${fim?W-4:-11}px -9px ${ini?W-4:duplo?-11:-4}px`;
   const e=duplo&&!ini?k*g:0, d=fim?0:(1-k)*g;
   $('resE').style.cssText=`left:${-e}px;width:${e}px`; $('resD').style.cssText=`right:${-d}px;width:${d}px`;
 }
 function contar(){
-  const n=visivel()+1, dois=duplo&&p>0&&p<L.paginas;
-  $('conta').textContent=`${dois?n+'–'+(n+1):n} de ${L.paginas}`; $('cursor').value=n; trilho();
+  const n=visivel()+1, dois=duplo&&p>0&&p<tot();
+  $('conta').textContent=`${dois?n+'–'+(n+1):n} de ${tot()}`; $('cursor').value=n; trilho();
 }
 function trilho(){ const c=$('cursor'); c.style.setProperty('--k',(c.value-1)/Math.max(1,c.max-1)*100+'%'); }
 function gravar(){
-  L.pos=visivel(); L.lido=Date.now()/1e3; clearTimeout(relogio);
+  const v=visivel(), fim=p>=limite();                                // o PDF e a nuvem guardam a página do PDF; o sítio exato fica no aparelho
+  if(fluxo){ const [i,w]=fluxo[v].ini; L.pos=fim?L.paginas-1:i<0?0:fluxo.itens[i][2]; fio=[L.pos,i,w]; } else{ L.pos=v; fio=[v]; }
+  localStorage['bibFio-'+L.id]=JSON.stringify(fio); registar();
+}
+function registar(){
+  L.lido=Date.now()/1e3; clearTimeout(relogio);
   if(NUVEM){ const q=lerPos(); q[L.id]=[L.pos,new Date().toISOString()]; localStorage.bibPos=JSON.stringify(q); relogio=setTimeout(enviarPos,600); return; }
   const corpo=JSON.stringify({id:L.id,p:L.pos});
   relogio=setTimeout(()=>fetch('/api/pos',{method:'POST',headers:CAB,body:corpo,keepalive:true}).catch(()=>{}),400);
@@ -573,7 +709,8 @@ async function virar(d){ if(await pegar(d)) largar(true); }
 let dedo=null;
 const ampliado=()=>window.visualViewport&&visualViewport.scale>1.05;
 $('leitor').addEventListener('pointerdown',e=>{
-  if(e.target.closest('.barra')) return;
+  if(e.target.closest('.barra,#ajustes')) return;
+  if(aberto()){ painel(false); dedo=null; return; }                  // o primeiro toque fora só fecha o painel
   if(!e.isPrimary||ampliado()){ dedo=null; return; }
   dedo={id:e.pointerId,x:e.clientX,t:e.timeStamp,dx:0};
 });
@@ -600,23 +737,25 @@ function solta(e){
 }
 addEventListener('pointerup',solta); addEventListener('pointercancel',solta);
 addEventListener('keydown',e=>{
-  if(!L||e.target===$('cursor')) return;
+  if(!L||e.target===$('cursor')||e.defaultPrevented) return;
+  if(e.key==='Escape'&&aberto()){ painel(false); $('baj').focus(); return; }
   if(e.key==='ArrowRight'||e.key==='PageDown') virar(1);
   else if(e.key==='ArrowLeft'||e.key==='PageUp') virar(-1);
   else if(e.key==='Escape') location.hash='';
 });
-$('cursor').oninput=e=>{ $('conta').textContent=`${e.target.value} de ${L.paginas}`; trilho(); };
+$('cursor').oninput=e=>{ $('conta').textContent=`${e.target.value} de ${tot()}`; trilho(); };
 $('cursor').onchange=e=>{ const n=e.target.value-1; vira=null; $('folha').hidden=true; p=duplo?n+n%2:n; mostrar(); gravar(); };
 $('volta').onclick=()=>{ location.hash=''; };
-addEventListener('resize',()=>{ if(L&&!ampliado()) medir(); });
+addEventListener('resize',()=>{ if(L&&!ampliado()&&!$('leitor').classList.contains('compor')) medir(); });
 
 function rota(){
   const b=dados.livros.find(b=>b.id===location.hash.slice(1));
   $('estante').hidden=!!b; $('leitor').hidden=!b;
-  if(!b){ L=null; vira=null; imgs.clear(); document.title='Biblioteca'; desenhar(); scrollTo(0,0); return; }
-  L=b; duplo=false; p=Math.min(b.pos,b.paginas-1); document.title=b.titulo;
-  $('nome').textContent=b.titulo; $('cursor').max=b.paginas; $('erro').hidden=true; $('leitor').classList.remove('limpo');
-  medir(); gravar(); setTimeout(()=>{ if(L===b) $('leitor').classList.add('limpo'); },2500);
+  if(!b){ L=null; vira=null; fluxo=null; vez++; painel(false); $('espera').hidden=true; imgs.clear(); document.title='Biblioteca'; desenhar(); scrollTo(0,0); return; }
+  L=b; fluxo=null; painel(false); imgs.clear(); document.title=b.titulo;
+  $('nome').textContent=b.titulo; $('erro').hidden=true; $('leitor').classList.remove('limpo');
+  fio=[Math.min(b.pos,b.paginas-1)]; try{ const f=JSON.parse(localStorage['bibFio-'+b.id]); if(f[0]===fio[0]) fio=f; }catch{}
+  $('leitor').classList.add('compor'); compor(); registar(); setTimeout(()=>{ if(L===b&&!aberto()) $('leitor').classList.add('limpo'); },2500);
 }
 addEventListener('hashchange',rota);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!L) carregar(); });
