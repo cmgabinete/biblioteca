@@ -31,7 +31,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #estante{--fila:400px;--lw:156px;--lh:236px;min-height:100dvh;overflow:hidden;position:relative;padding-top:env(safe-area-inset-top);background:linear-gradient(#1d0f08,#100804)}
 #topo{position:relative;z-index:3;display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;padding:16px 36px;min-height:82px;
   background:linear-gradient(#2b170d,#190d07);box-shadow:inset 0 -2px 0 rgba(255,205,130,.28),0 14px 30px rgba(0,0,0,.55)}
-#topo h1{font:400 37px/1.1 var(--livro);letter-spacing:.01em;margin-right:auto;padding-block:2px}
+#topo h1{font:400 37px/1.1 var(--livro);letter-spacing:.01em;padding-block:2px}
+#nomeapp{margin-right:auto;min-width:0}
+#quem{display:block;font-size:14px;line-height:1.35;color:#d9c3a0;overflow-wrap:anywhere}
 .madeira{background:url(estante.jpg) 50% 0/auto var(--fila);position:relative}
 #destaque{--fila:540px;--lw:232px;--lh:348px;height:var(--fila);padding:0 clamp(28px,7vw,104px);display:flex;gap:clamp(34px,6vw,84px)}
 #destaque .vaga{flex:none;width:var(--lw);position:relative}
@@ -112,7 +114,8 @@ dialog .bt{width:100%;margin-top:10px}
 dialog .bt.leve{color:#4a3018;background:none;box-shadow:inset 0 0 0 1px rgba(120,78,26,.5)}
 dialog :focus-visible{outline-color:#7b4a12}
 #qr{width:210px;height:210px;display:block;margin:0 auto 14px;mix-blend-mode:multiply}
-#endereco{font:400 23px/1.2 var(--livro);user-select:all;-webkit-user-select:all;margin-bottom:18px}
+#dipad p.casa{margin:16px 0 0;font-size:14px}#dipad p.casa b{font-weight:600;user-select:all;-webkit-user-select:all}
+#endereco{font:400 21px/1.25 var(--livro);overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;margin-bottom:18px}
 dialog input:not([type=file]){display:block;width:100%;min-height:48px;margin-bottom:10px;padding:0 14px;font:400 17px var(--ui);color:var(--tinta);
   background:#fffdf6;border:0;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(120,78,26,.45),inset 0 2px 3px rgba(90,50,10,.12)}
 dialog input:focus{outline:2px solid #7b4a12;outline-offset:1px}
@@ -215,8 +218,8 @@ dialog .falha{color:#8d1522;margin:4px 0 0;min-height:1.5em}
 </head>
 <body>
 <main id="estante">
-  <header id="topo"><h1 class="ouro">Biblioteca</h1>
-    <button class="bt leve pc" id="online" hidden>Pôr online</button><button class="bt leve pc" id="ipad" hidden>Ligar o iPad</button><button class="bt pc" id="juntar" hidden>Juntar livro</button></header>
+  <header id="topo"><div id="nomeapp"><h1 class="ouro">Biblioteca</h1><small id="quem" hidden></small></div>
+    <button class="bt leve pc" id="online" hidden>Pôr online</button><button class="bt leve pc" id="ipad" hidden>Ligar o iPad</button><button class="bt pc" id="juntar" hidden>Juntar livro</button><button class="bt leve" id="sairconta" hidden>Sair</button></header>
   <p id="aviso" role="status" hidden></p>
   <section id="destaque" class="madeira" hidden></section>
   <section id="vazia" class="madeira" hidden><h2>A estante está à espera</h2><p id="vaziatxt"></p><button class="bt pc" id="juntar2" hidden>Juntar o primeiro livro</button></section>
@@ -262,9 +265,12 @@ dialog .falha{color:#8d1522;margin:4px 0 0;min-height:1.5em}
   <input type="password" id="senha" autocomplete="current-password" placeholder="Palavra-passe" aria-label="Palavra-passe" required>
   <button class="bt" id="bentra">Entrar</button><p class="falha" role="alert" id="efalha"></p></form>
   <button class="bt leve" id="bdesiste" hidden>Agora não</button></dialog>
-<dialog id="dipad" aria-labelledby="dit"><h2 id="dit">Ler no iPad</h2><p>Aponta a câmara do iPad a este código. Funciona nas redes Wi-Fi de casa, com o PC ligado.</p>
+<dialog id="dipad" aria-labelledby="dit"><h2 id="dit">Ler no iPad</h2><p>Aponta a câmara do iPad a este código e entra com a conta de quem vai ler. Funciona em qualquer lado, mesmo com o PC desligado.</p>
   <span id="qrv"></span><div id="endereco"></div>
-  <button class="bt" id="bcop">Copiar link</button><button class="bt leve" id="bfecha">Fechar</button></dialog>
+  <button class="bt" id="bcop">Copiar link</button><button class="bt leve" id="bfecha">Fechar</button>
+  <p class="casa">Sem internet, com o PC ligado e no Wi-Fi de casa: <b id="casa"></b></p></dialog>
+<dialog id="dsair" aria-labelledby="dst"><h2 id="dst">Sair da conta?</h2><p id="dsaitxt"></p>
+  <button class="bt" id="bsai">Sair</button><button class="bt leve" id="bfica">Cancelar</button></dialog>
 
 <script src="supabase.min.js"></script>
 <script>
@@ -419,7 +425,7 @@ $('btira').onclick=async()=>{
   const r=await sb.from('livros_bib').delete().eq('id',aTirar.id); if(r.error){ $('dtxt').textContent='Não consegui tirar o livro. Confirma que tens internet.'; return; }
   await sb.storage.from('biblioteca').remove([aTirar.v]); $('dnovo').close(); carregar();
 };
-$('ipad').onclick=()=>{ const q=new Image(); q.id='qr'; q.alt='Código QR com o endereço da biblioteca'; q.src='/qr.png?'+dados.link; $('qrv').replaceChildren(q); $('endereco').textContent=dados.link; $('bcop').textContent='Copiar link'; $('dipad').showModal(); };
+$('ipad').onclick=()=>{ const q=new Image(); q.id='qr'; q.alt='Código QR com o endereço da biblioteca'; q.src='/qr.png?online'; $('qrv').replaceChildren(q); $('endereco').textContent=dados.online; $('casa').textContent=dados.link; $('bcop').textContent='Copiar link'; $('dipad').showModal(); };
 $('bfecha').onclick=()=>$('dipad').close();
 $('bcop').onclick=()=>{ getSelection().selectAllChildren($('endereco')); $('bcop').textContent=document.execCommand('copy')?'Link copiado':'Copia o link com Ctrl+C'; };
 addEventListener('dragover',e=>{ e.preventDefault(); if((dados.link||NUVEM)&&!L) $('larga').hidden=false; });
@@ -498,9 +504,25 @@ async function despacharDoIpad(la){ // no PC: progresso da tradução e, no fim,
   }
 }
 
+async function esquecer(){ // tira deste aparelho as páginas e os livros da conta
+  for(const k of Object.keys(localStorage)) if(/^bib(Pos|Lista|Conta|Fio-)/.test(k)) delete localStorage[k];
+  await caches.delete('bib-livros');
+}
+$('sairconta').onclick=()=>{ $('dsaitxt').textContent=`Entraste com ${$('quem').textContent}. As páginas onde vais ficam guardadas nessa conta.`; $('bsai').disabled=false; $('dsair').showModal(); };
+$('bfica').onclick=()=>$('dsair').close();
+$('bsai').onclick=async()=>{
+  $('bsai').disabled=true;
+  if(!await enviarPos().catch(()=>false)){ $('dsaitxt').textContent='Não consegui guardar as páginas onde vais. Confirma que tens internet e tenta outra vez.'; $('bsai').disabled=false; return; }
+  await sb.auth.signOut({scope:'local'});                          // só neste aparelho
+  await esquecer(); location.reload();
+};
 async function carregarNuvem(){
   const {data:{session},error:semRede}=await sb.auth.getSession();
   if(!session&&!semRede&&navigator.onLine){ await pedirEntrada(false); return carregarNuvem(); }
+  if(session){
+    if(localStorage.bibConta&&localStorage.bibConta!==session.user.id) await esquecer(); // entrou outra pessoa: não herda as páginas da anterior
+    localStorage.bibConta=session.user.id; $('quem').textContent=session.user.email; $('quem').hidden=$('sairconta').hidden=false;
+  }
   let livros, lidos;
   try{
     const [a,b]=await Promise.all([sb.from('livros_bib').select('id,titulo,paginas,forma,ficheiro,capa'),sb.from('leituras_bib').select('livro,pagina,lido')]);
@@ -525,8 +547,8 @@ async function carregarNuvem(){
 }
 async function enviarPos(){
   const q=lerPos(), ids=new Set(dados.livros.map(b=>b.id)), linhas=Object.entries(q).filter(([id])=>ids.has(id)).map(([livro,[pagina,lido]])=>({livro,pagina,lido}));
-  if(!linhas.length) return;
-  await sb.from('leituras_bib').upsert(linhas);
+  if(!linhas.length) return true;
+  return !(await sb.from('leituras_bib').upsert(linhas)).error;
   // as posições ficam também guardadas aqui, para continuar sem internet; vale sempre a mais recente
 }
 let aGuardar=false;
