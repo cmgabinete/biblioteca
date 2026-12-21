@@ -50,6 +50,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .vol::after{content:"";position:absolute;z-index:-1;left:8%;right:-22%;top:5%;bottom:0;background:rgba(0,0,0,.6);filter:blur(16px)}
 .corpo{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(-21deg);transition:transform .36s var(--suave)}
 .frente{position:absolute;inset:0;border-radius:2px 5px 5px 2px;overflow:hidden;background:#3a2418;transform:translateZ(calc(var(--g)/2))}
+.frente b{display:grid;place-items:center;height:100%;padding:12% 12% 45%;font:400 17px/1.25 var(--livro);color:var(--ouro-claro);text-align:center;overflow-wrap:anywhere;overflow:hidden;box-shadow:inset 0 0 0 7px #3a2418,inset 0 0 0 8px rgba(240,205,138,.5)}
 .frente img{width:100%;height:100%;object-fit:cover;display:block}
 .frente::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 0 rgba(255,236,200,.5),inset -1px 0 0 rgba(255,236,200,.18),inset 0 -14px 22px rgba(0,0,0,.32);
   background:linear-gradient(90deg,rgba(255,255,255,.2) 0,rgba(0,0,0,.05) 2.2%,rgba(0,0,0,.42) 5.4%,rgba(255,255,255,.13) 7.4%,transparent 11%),linear-gradient(168deg,rgba(255,232,190,.3),transparent 34%)}
@@ -244,7 +245,7 @@ dialog .falha{color:#8d1522;margin:4px 0 0;min-height:1.5em}
 <input type="file" id="ficheiro" accept="application/pdf,.pdf,application/epub+zip,.epub" hidden>
 <div id="larga" hidden>Larga aqui o livro</div>
 <dialog id="dnovo" aria-labelledby="dtit"><h2 id="dtit"></h2><p id="dtxt"></p>
-  <button class="bt" id="btrad">Traduzir para português</button><button class="bt leve" id="bja">Já está em português</button><button class="bt leve" id="bnao">Cancelar</button></dialog>
+  <button class="bt" id="btrad">Traduzir para português</button><button class="bt leve" id="bja">Já está em português</button><button class="bt leve" id="btira" hidden>Tirar da estante</button><button class="bt leve" id="bnao">Cancelar</button></dialog>
 <dialog id="dlivro" aria-labelledby="dlt"><h2 id="dlt">Editar livro</h2>
   <form id="fficha"><div id="fcampos"><span id="fcapa"></span><div>
     <label>Título<input id="ftit" maxlength="200" required autocomplete="off"></label>
@@ -294,7 +295,7 @@ function el(tag,classe,texto){ const e=document.createElement(tag); if(classe)e.
 function volume(b){
   const v=el('div','vol'), c=el('div','corpo'), f=el('div','frente'), i=new Image();
   v.style.setProperty('--g',Math.round(Math.min(44,16+(b.paginas||200)/14))+'px');
-  i.alt=''; if(NUVEM) urlDe(b.capa).then(u=>i.src=u,()=>{}); else i.src=b.src||`/capa/${b.id}?v=${b.cv||b.v}`; f.append(i); c.append(el('div','tras'),el('div','miolo'),f);
+  i.alt=''; if(b.novo); else if(NUVEM) urlDe(b.capa).then(u=>i.src=u,()=>{}); else i.src=b.src||`/capa/${b.id}?v=${b.cv||b.v}`; f.append(b.novo?el('b','',b.titulo):i); c.append(el('div','tras'),el('div','miolo'),f);
   if(b.pos>0) c.append(el('div','fita'));
   v.append(c); return v;
 }
@@ -302,10 +303,10 @@ function abrir(b,v){ v.classList.add('sai'); setTimeout(()=>{ location.hash=b.id
 const onde=b=>b.pos>0?`Página ${b.pos+1} de ${b.paginas}`:`${b.paginas} ${b.paginas===1?'página':'páginas'}`;
 function desenhar(){
   const {livros,trabalhos,maus,link}=dados, pc=!!link;
-  document.querySelectorAll('.pc').forEach(e=>e.hidden=!pc);
+  document.querySelectorAll('.pc').forEach(e=>e.hidden=!pc); if(NUVEM) $('juntar').hidden=$('juntar2').hidden=false;
   avisar(maus.length?`Não consegui abrir: ${maus.join(', ')}`:'');
   $('vazia').hidden=livros.length+trabalhos.length>0;
-  $('vaziatxt').textContent=pc?'Junta um PDF ou EPUB e ele aparece aqui com capa. Se estiver noutra língua, a Biblioteca traduz.':'Assim que houver livros no PC, aparecem aqui.';
+  $('vaziatxt').textContent=pc||NUVEM?'Junta um PDF ou EPUB e ele aparece aqui com capa. Se estiver noutra língua, a Biblioteca traduz.':'Assim que houver livros no PC, aparecem aqui.';
   const d=[...livros].sort((a,b)=>b.lido-a.lido)[0], D=$('destaque'); D.hidden=!d;
   if(d){
     const vaga=el('button','vaga'), v=volume(d), t=el('div','texto'), b=el('button','bt',d.pos>0?'Continuar a ler':'Começar a ler');
@@ -340,28 +341,45 @@ function sugestoes(){
 }
 $('bsug').onclick=()=>$('dsug').close(); $('dsug').onclick=e=>{ if(e.target===$('dsug')) $('dsug').close(); };
 function emCurso(t){
-  const li=el('li'), a=el(t.erro&&dados.link?'button':'div','vaga-b atrad'), v=volume(t), pl=el('div','placa'), r=el('div','anel');
+  const li=el('li'), a=el(t.erro&&dados.link||t.sai?'button':'div','vaga-b atrad'), v=volume(t), pl=el('div','placa'), r=el('div','anel');
   li.id='t'+t.id;
   r.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" stroke="rgba(0,0,0,.55)"/><circle cx="50" cy="50" r="44" stroke="#f0cd8a" stroke-linecap="round" pathLength="100" stroke-dasharray="100" transform="rotate(-90 50 50)"/><text x="50" y="51"></text></svg>';
   v.firstChild.append(r); pl.append(el('b','',t.titulo),el('small')); a.append(v,pl); li.append(a);
   if(t.erro&&dados.link) a.onclick=async()=>{ await fetch('/api/repetir',{method:'POST',headers:CAB}); carregar(); };
+  if(t.sai) a.onclick=()=>{ aTirar=t; $('dtit').textContent=t.titulo; $('dtxt').textContent=t.erro||'Este livro está à espera que o PC o venha buscar. Basta ligar o PC e abrir a Biblioteca.'; $('btrad').hidden=$('bja').hidden=true; $('btira').hidden=false; $('bnao').hidden=false; $('bnao').textContent='Fechar'; $('dnovo').showModal(); };
   progresso(t,li); return li;
 }
 function progresso(t,li=$('t'+t.id)){
   if(!li) return;
-  li.querySelector('circle+circle').style.strokeDashoffset=100-t.pct;
-  li.querySelector('text').textContent=t.erro?'!':t.pct+'%';
+  li.querySelector('circle+circle').style.strokeDashoffset=100-(t.pct||0);
+  li.querySelector('text').textContent=t.erro?'!':t.pct==null?'···':t.pct+'%';
   li.querySelector('small').textContent=t.erro?t.erro+(dados.link?' Toca para tentar outra vez.':''):t.msg;
 }
 
-/* ---------- juntar livros e ligar o iPad (só no PC) ---------- */
-let escolhido=null;
+/* ---------- juntar livros e ligar o iPad ---------- */
+let escolhido=null, aTirar=null;
 function perguntar(f){
-  if(!f||!dados.link) return;
+  if(!f||!(dados.link||NUVEM)) return;
   escolhido=f; $('dtit').textContent=f.name.replace(/\.(pdf|epub)$/i,''); $('dtxt').textContent='Este livro precisa de ser traduzido?';
-  $('btrad').hidden=$('bja').hidden=false; $('bnao').textContent='Cancelar'; $('dnovo').showModal();
+  $('btrad').hidden=$('bja').hidden=false; $('btira').hidden=true; $('bnao').hidden=false; $('bnao').textContent='Cancelar'; $('dnovo').showModal();
+}
+async function paraNuvem(traduzir){ // no iPad: o livro fica na nuvem até o PC o vir buscar
+  const f=escolhido, epub=/\.epub$/i.test(f.name)||f.type==='application/epub+zip', id='novo-'+crypto.randomUUID(), tipo=epub?'application/epub+zip':'application/pdf';
+  if(!epub&&!/\.pdf$/i.test(f.name)&&f.type!==tipo) return 'Só dá para juntar livros em PDF ou EPUB.';
+  if(f.size>50*1048576) return 'Este ficheiro tem mais de 50 MB. Junta-o no PC.';
+  const k=`novos/${id}.${epub?'epub':'pdf'}`, r=await sb.storage.from('biblioteca').upload(k,f.slice(0,f.size,tipo),{contentType:tipo});
+  if(r.error) throw r.error;
+  const l=await sb.from('livros_bib').insert({id,titulo:JSON.stringify({nome:f.name,traduzir}),paginas:0,forma:1,ficheiro:k,capa:''});
+  if(l.error){ await sb.storage.from('biblioteca').remove([k]); throw l.error; }
+  return '';
 }
 async function enviar(traduzir){
+  if(NUVEM){
+    $('dtxt').textContent='A enviar o livro. Deixa a Biblioteca aberta até acabar.'; $('bnao').hidden=$('btrad').hidden=$('bja').hidden=true;
+    let erro; try{ erro=await paraNuvem(traduzir); }catch{ erro='Não consegui enviar o livro. Confirma que tens internet e tenta outra vez.'; }
+    $('bnao').hidden=false; if(erro){ $('dtxt').textContent=erro; $('bnao').textContent='Fechar'; return; }
+    $('dnovo').close(); return carregar();
+  }
   $('dtxt').textContent=/\.epub$/i.test(escolhido.name)?'A preparar as páginas. Num livro grande demora cerca de um minuto.':'A pôr na estante'; $('bnao').hidden=true; $('btrad').hidden=$('bja').hidden=true;
   let erro='';
   try{ const r=await fetch(`/api/novo?nome=${encodeURIComponent(escolhido.name)}&traduzir=${traduzir?1:0}`,{method:'POST',headers:CAB,body:escolhido}); if(!r.ok) erro=await r.text()||'Este livro é grande demais.'; }
@@ -396,10 +414,15 @@ $('bfl').onclick=()=>$('dlivro').close();
 $('juntar').onclick=$('juntar2').onclick=()=>$('ficheiro').click();
 $('ficheiro').onchange=e=>{ perguntar(e.target.files[0]); e.target.value=''; };
 $('btrad').onclick=()=>enviar(true); $('bja').onclick=()=>enviar(false); $('bnao').onclick=()=>$('dnovo').close();
+$('dnovo').addEventListener('cancel',e=>{ if($('bnao').hidden) e.preventDefault(); });
+$('btira').onclick=async()=>{
+  const r=await sb.from('livros_bib').delete().eq('id',aTirar.id); if(r.error){ $('dtxt').textContent='Não consegui tirar o livro. Confirma que tens internet.'; return; }
+  await sb.storage.from('biblioteca').remove([aTirar.v]); $('dnovo').close(); carregar();
+};
 $('ipad').onclick=()=>{ const q=new Image(); q.id='qr'; q.alt='Código QR com o endereço da biblioteca'; q.src='/qr.png?'+dados.link; $('qrv').replaceChildren(q); $('endereco').textContent=dados.link; $('bcop').textContent='Copiar link'; $('dipad').showModal(); };
 $('bfecha').onclick=()=>$('dipad').close();
 $('bcop').onclick=()=>{ getSelection().selectAllChildren($('endereco')); $('bcop').textContent=document.execCommand('copy')?'Link copiado':'Copia o link com Ctrl+C'; };
-addEventListener('dragover',e=>{ e.preventDefault(); if(dados.link&&!L) $('larga').hidden=false; });
+addEventListener('dragover',e=>{ e.preventDefault(); if((dados.link||NUVEM)&&!L) $('larga').hidden=false; });
 addEventListener('dragleave',e=>{ if(!e.relatedTarget) $('larga').hidden=true; });
 addEventListener('drop',e=>{ e.preventDefault(); $('larga').hidden=true; if(!L) perguntar(e.dataTransfer.files[0]); });
 
@@ -442,6 +465,39 @@ function urlDe(caminho){
   return urls.get(caminho);
 }
 
+/* livros juntos no iPad: linhas "novo-…" com {nome, traduzir, pc: id na fila do PC, pct, erro} no título */
+const novo=r=>r.id.startsWith('novo-'), semExt=n=>n.replace(/\.(pdf|epub)$/i,'');
+const doIpad=r=>{ try{ const j=JSON.parse(r.titulo); return {...j,nome:String(j.nome)}; }catch{ return {nome:'Livro'}; } };
+const escreve=async(r,j)=>{ const x=await sb.from('livros_bib').update({titulo:JSON.stringify(j)}).eq('id',r.id); if(x.error) throw x.error; r.titulo=JSON.stringify(j); };
+async function receberDoIpad(la){ // no PC
+  let ha=false;
+  for(const r of la.filter(novo)){
+    const j=doIpad(r); if(j.pc||j.erro) continue;
+    const feitos=JSON.parse(localStorage.bibRecebidos||'{}');            // se a nuvem falhar depois de guardar, não entra duas vezes
+    if(!feitos[r.id]){
+      $('online').textContent='A receber um livro…';
+      const {data,error}=await sb.storage.from('biblioteca').download(r.ficheiro); if(error) throw error;
+      const q=await fetch(`/api/novo?nome=${encodeURIComponent(j.nome)}&traduzir=${j.traduzir?1:0}`,{method:'POST',headers:CAB,body:data});
+      if(q.status===422){ await escreve(r,{...j,erro:await q.text()}); continue; }
+      if(!q.ok) throw Error(r.id);
+      feitos[r.id]=await q.text(); localStorage.bibRecebidos=JSON.stringify(feitos);
+    }
+    await escreve(r,{...j,pc:feitos[r.id],pct:0}); ha=true;
+  }
+  if(ha){ await carregar(); if(!retrato) throw Error('estante'); }
+}
+async function despacharDoIpad(la){ // no PC: progresso da tradução e, no fim, sai a linha provisória
+  for(const r of la.filter(novo)){
+    const j=doIpad(r); if(!j.pc) continue;
+    const t=dados.trabalhos.find(t=>t.id===j.pc);
+    if(t){ const erro=t.erro?'A tradução parou. Repete-a no PC.':undefined; if(t.pct!==j.pct||erro!==j.erro) await escreve(r,{...j,pct:t.pct,erro}); continue; }
+    if(falhou) continue;                                            // o livro pronto ainda não chegou à nuvem
+    const x=await sb.from('livros_bib').delete().eq('id',r.id); if(x.error) throw x.error;
+    await sb.storage.from('biblioteca').remove([r.ficheiro]);
+    const feitos=JSON.parse(localStorage.bibRecebidos||'{}'); delete feitos[r.id]; localStorage.bibRecebidos=JSON.stringify(feitos);
+  }
+}
+
 async function carregarNuvem(){
   const {data:{session},error:semRede}=await sb.auth.getSession();
   if(!session&&!semRede&&navigator.onLine){ await pedirEntrada(false); return carregarNuvem(); }
@@ -453,16 +509,18 @@ async function carregarNuvem(){
   }catch{
     try{ ({livros,lidos}=JSON.parse(localStorage.bibLista)); }catch{ avisar('Sem internet. Os livros aparecem aqui assim que houver ligação.'); return; }
   }
-  let sug=[]; livros=livros.filter(b=>{ if(b.id!=='sugestoes') return true; try{ sug=JSON.parse(b.titulo); }catch{} return false; });
+  const novos=livros.filter(novo).map(r=>{ const j=doIpad(r), t={id:r.id,v:r.ficheiro,novo:true,titulo:semExt(j.nome),pct:j.pct,erro:j.erro};
+    return j.pc?{...t,msg:'A traduzir no PC'}:{...t,sai:true,msg:'À espera do PC'}; });
+  let sug=[]; livros=livros.filter(b=>!novo(b)).filter(b=>{ if(b.id!=='sugestoes') return true; try{ sug=JSON.parse(b.titulo); }catch{} return false; });
   const q=lerPos(), nuvem=new Map(lidos.map(r=>[r.livro,[r.pagina,r.lido]]));
   const lista=livros.map(b=>{
     const [pos,quando]=[q[b.id],nuvem.get(b.id)].filter(Boolean).sort((x,y)=>Date.parse(y[1])-Date.parse(x[1]))[0]||[0,0];
     const [titulo,autor='']=b.titulo.split('\n');
     return {...b,titulo,autor,v:b.ficheiro,pos:Math.min(pos,b.paginas-1),lido:Date.parse(quando)/1e3||0};
   }).sort((a,b)=>a.titulo.localeCompare(b.titulo,'pt'));
-  const t=JSON.stringify([lista,sug]);
+  const t=JSON.stringify([lista,sug,novos]);
   avisar('');
-  if(t!==retrato){ retrato=t; dados={livros:lista,trabalhos:[],maus:[],sugestoes:sug}; if(!L) desenhar(); }
+  if(t!==retrato){ retrato=t; dados={livros:lista,trabalhos:novos,maus:[],sugestoes:sug}; if(!L) desenhar(); }
   enviarPos(); guardarTodos(lista,sug.map(capaSug));
 }
 async function enviarPos(){
@@ -514,11 +572,12 @@ async function sincronizar(){
   const {data:{session}}=await sb.auth.getSession();
   $('online').textContent=session?'Online':'Pôr online';
   if(!session) return;
-  aEnviar=true; falhou=false; const visto=retrato;
+  aEnviar=true; falhou=false; let visto=retrato;
   try{
     const {data:la,error}=await sb.from('livros_bib').select('id,ficheiro,capa,titulo'); if(error) throw error;
+    await receberDoIpad(la); visto=retrato;
     const ja=new Map(la.map(r=>[r.id,r]));
-    for(const b of dados.livros){
+    for(const b of dados.livros) try{                              // um livro que falhe não prende os outros
       const f=`livros/${b.id}-${b.v}${dados.texto?'-t':''}.pdf`, c=`capas/${b.id}-${b.cv}.jpg`, titulo=b.autor?b.titulo+'\n'+b.autor:b.titulo, velho=ja.get(b.id);
       const envia=[]; if(velho?.ficheiro!==f) envia.push([f,`/livro/${b.id}`]); if(velho?.capa!==c) envia.push([c,`/capa/${b.id}?v=${b.cv}`]);
       if(!envia.length&&velho.titulo===titulo) continue;
@@ -531,12 +590,13 @@ async function sincronizar(){
       const r=await sb.from('livros_bib').upsert({id:b.id,titulo,paginas:b.paginas,forma:b.forma,ficheiro:f,capa:c,...(tamanho&&{tamanho})}); if(r.error) throw r.error;
       const lixo=velho?[velho.ficheiro!==f&&velho.ficheiro,velho.capa!==c&&velho.capa].filter(Boolean):[];
       if(lixo.length) await sb.storage.from('biblioteca').remove(lixo);
-    }
-    const aqui=new Set(dados.livros.map(b=>b.id)), sai=la.filter(r=>!aqui.has(r.id)&&r.id!=='sugestoes');
+    }catch{ falhou=true; }
+    const aqui=new Set(dados.livros.map(b=>b.id)), sai=la.filter(r=>!aqui.has(r.id)&&r.id!=='sugestoes'&&!novo(r));
     if(sai.length&&!dados.maus.length){ // tirado da estante no PC: sai também da nuvem
       const r=await sb.from('livros_bib').delete().in('id',sai.map(r=>r.id)); if(r.error) throw r.error;
       await sb.storage.from('biblioteca').remove(sai.flatMap(r=>[r.ficheiro,r.capa]));
     }
+    await despacharDoIpad(la);
     const sug=dados.sugestoes, titulo=JSON.stringify(sug||[]), velho=ja.get('sugestoes')?.titulo;
     if(sug&&titulo!==(velho||'[]')){
       let la=[]; try{ la=JSON.parse(velho||'[]').map(capaSug); }catch{}
@@ -547,13 +607,13 @@ async function sincronizar(){
       const r=await sb.from('livros_bib').upsert({id:'sugestoes',titulo,paginas:0,forma:1,ficheiro:'',capa:''}); if(r.error) throw r.error;
       const lixo=la.filter(k=>!sug.some(x=>capaSug(x)===k)); if(lixo.length) await sb.storage.from('biblioteca').remove(lixo);
     }
-    $('online').textContent='Online';
-  }catch{ falhou=true; $('online').textContent='Online: falhou, tento outra vez'; }
+  }catch{ falhou=true; }
+  $('online').textContent=falhou?'Online: falhou, tento outra vez':'Online';
   aEnviar=false;
   if(!falhou&&visto!==retrato) sincronizar();                     // mudou alguma coisa durante o envio
 }
 $('online').onclick=async()=>{ const {data:{session}}=await sb.auth.getSession(); if(session||await pedirEntrada(true)) sincronizar(); };
-setInterval(()=>{ if(!NUVEM) sincronizar(); },300000);
+setInterval(async()=>{ if(!NUVEM&&dados.link){ await carregar(); sincronizar(); } },60000); // também com a janela escondida
 
 /* ---------- leitor ---------- */
 const TONS=[['Branco','#ffffff','#16120e'],['Creme','#fcf5e6','#1f1812'],['Sépia','#ead9b8','#2a1c10'],['Penumbra','#4a3d30','#efe0c4'],['Noite','#1a130d','#d8c6a4'],['Preto','#000000','#b09f84']];
