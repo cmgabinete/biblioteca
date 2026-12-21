@@ -41,8 +41,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #destaque p{margin:16px 0 22px;font-size:17px;color:#f0dcb9}
 .fio{height:5px;border-radius:3px;background:rgba(0,0,0,.5);box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 1px 0 rgba(255,220,160,.16);margin-bottom:26px;max-width:400px;overflow:hidden}
 .fio i{display:block;height:100%;border-radius:3px;background:var(--folha-ouro)}
-#filas{list-style:none;padding:0 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(204px,1fr));grid-auto-rows:var(--fila)}
-#filas li{position:relative;min-width:0}
+.filas{list-style:none;padding:0 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(204px,1fr));grid-auto-rows:var(--fila)}
+.filas li{position:relative;min-width:0}
 .vaga-b{display:block;width:100%;height:100%;position:relative;text-align:center}
 .vol{position:absolute;z-index:0;left:50%;bottom:calc(var(--fila)*.246);width:var(--lw);height:var(--lh);margin-left:calc(var(--lw)/-2 - var(--g)/3);perspective:1300px}
 #destaque .vol{left:0;margin:0}
@@ -82,9 +82,22 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #resto{position:absolute;left:0;right:0;height:3000px}
 @media(max-width:620px){
   #topo{padding:12px 20px}#topo h1{font-size:31px}
-  #estante{--lw:132px;--lh:200px}#filas{padding:0 6px;grid-template-columns:1fr 1fr}
+  #estante{--lw:132px;--lh:200px}.filas{padding:0 6px;grid-template-columns:1fr 1fr}
   #destaque{--fila:500px;--lw:148px;--lh:224px;padding:0 20px;gap:34px}#destaque .texto{margin-top:140px}#destaque h2{font-size:29px}#destaque p{font-size:15px}
 }
+
+/* sugestões: ainda não são da estante */
+#seguir{position:relative}
+#tseg{position:relative;z-index:1;padding:24px 36px 22px;background:linear-gradient(#2b170d,#190d07);box-shadow:inset 0 1px 0 rgba(255,205,130,.2),inset 0 -2px 0 rgba(255,205,130,.28),0 14px 30px rgba(0,0,0,.55)}
+#tseg h2{font:400 32px/1.15 var(--livro);width:max-content}
+#tseg p{margin-top:6px;font-size:16px;line-height:1.45;color:#d9c19a}
+#dsug{width:min(660px,calc(100vw - 32px));max-height:calc(100dvh - 40px);overflow-y:auto;text-align:left}
+#sinfo{display:grid;grid-template-columns:168px 1fr;gap:0 28px;align-items:start}
+#sinfo img{width:168px;height:252px;object-fit:cover;border-radius:2px 5px 5px 2px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+#sinfo .quem{margin:6px 0 0;font:400 19px/1.3 var(--livro);color:#54402c}
+#sinfo .porque{margin:14px 0 0;font-size:15px;font-weight:600;color:#6b430f}
+#sres{margin:16px 0 8px;font:400 18px/1.55 var(--livro);color:var(--tinta)}
+@media(max-width:560px){#sinfo{grid-template-columns:104px 1fr;gap:0 18px}#sinfo img{width:104px;height:156px}#dsug{padding:28px 26px 24px}#dsug h2{font-size:25px}#tseg{padding:20px}}
 
 /* ---------- janelas ---------- */
 dialog{margin:auto;border:0;padding:34px 36px 30px;width:min(480px,calc(100vw - 32px));color:var(--tinta);border-radius:10px;text-align:center;
@@ -206,7 +219,8 @@ dialog .falha{color:#8d1522;margin:4px 0 0;min-height:1.5em}
   <p id="aviso" role="status" hidden></p>
   <section id="destaque" class="madeira" hidden></section>
   <section id="vazia" class="madeira" hidden><h2>A estante está à espera</h2><p id="vaziatxt"></p><button class="bt pc" id="juntar2" hidden>Juntar o primeiro livro</button></section>
-  <ul id="filas" class="madeira"></ul>
+  <ul id="filas" class="madeira filas"></ul>
+  <section id="seguir" aria-labelledby="hseg" hidden><div id="tseg"><h2 id="hseg" class="ouro">A seguir</h2><p>Ideias a partir dos livros da estante. Toca num para saberes do que trata.</p></div><ul id="sfilas" class="madeira filas"></ul></section>
   <div id="resto" class="madeira" aria-hidden="true"></div>
 </main>
 
@@ -240,6 +254,8 @@ dialog .falha{color:#8d1522;margin:4px 0 0;min-height:1.5em}
   <button class="bt leve retira" id="bretira">Tirar da estante</button><button class="bt leve" id="bfl">Fechar</button></div>
   <p class="falha" role="alert" id="lfalha"></p></dialog>
 <input type="file" id="fimg" accept="image/jpeg,image/png,image/webp" hidden>
+<dialog id="dsug" aria-labelledby="stit"><div id="sinfo"><span id="scapa"></span><div><h2 id="stit"></h2><p class="quem" id="squem"></p><p class="porque" id="sporque"></p></div></div>
+  <p id="sres"></p><button class="bt" id="bsug">Fechar</button></dialog>
 <dialog id="dentra" aria-labelledby="det"><h2 id="det">Biblioteca</h2><p id="detxt">Entra com a tua conta para veres os livros.</p>
   <form id="entrada"><input type="email" id="email" autocomplete="username" placeholder="Email" aria-label="Email" required>
   <input type="password" id="senha" autocomplete="current-password" placeholder="Palavra-passe" aria-label="Palavra-passe" required>
@@ -272,13 +288,13 @@ async function carregar(){
   if(soPct) dados.trabalhos.forEach(t=>progresso(t)); else if(!L) desenhar();
   if(!soPct) sincronizar();
 }
-const chaves=d=>JSON.stringify([d.livros,d.maus,d.link,d.trabalhos.map(t=>[t.id,t.erro])]);
+const chaves=d=>JSON.stringify([d.livros,d.sugestoes,d.maus,d.link,d.trabalhos.map(t=>[t.id,t.erro])]);
 function avisar(t){ $('aviso').textContent=t; $('aviso').hidden=!t; }
 function el(tag,classe,texto){ const e=document.createElement(tag); if(classe)e.className=classe; if(texto)e.textContent=texto; return e; }
 function volume(b){
   const v=el('div','vol'), c=el('div','corpo'), f=el('div','frente'), i=new Image();
   v.style.setProperty('--g',Math.round(Math.min(44,16+(b.paginas||200)/14))+'px');
-  i.alt=''; if(NUVEM) urlDe(b.capa).then(u=>i.src=u,()=>{}); else i.src=`/capa/${b.id}?v=${b.cv||b.v}`; f.append(i); c.append(el('div','tras'),el('div','miolo'),f);
+  i.alt=''; if(NUVEM) urlDe(b.capa).then(u=>i.src=u,()=>{}); else i.src=b.src||`/capa/${b.id}?v=${b.cv||b.v}`; f.append(i); c.append(el('div','tras'),el('div','miolo'),f);
   if(b.pos>0) c.append(el('div','fita'));
   v.append(c); return v;
 }
@@ -299,6 +315,7 @@ function desenhar(){
     const ac=el('div','accoes'); ac.append(b); if(pc){ const e=el('button','bt leve','Editar livro'); e.onclick=()=>editar(d); ac.append(e); }
     t.append(ac); D.replaceChildren(vaga,t);
   }
+  sugestoes();
   $('filas').replaceChildren(...trabalhos.map(emCurso),...livros.filter(b=>b!==d).map(b=>{
     const li=el('li'), a=el('button','vaga-b'), v=volume(b), pl=el('div',b.autor?'placa dois':'placa');
     pl.append(el('b','',b.titulo)); if(b.autor) pl.append(el('small','',b.autor)); pl.append(el('small','',onde(b)));
@@ -307,6 +324,21 @@ function desenhar(){
     return li;
   }));
 }
+const capaSug=x=>`capas/s-${x.id}.jpg`;
+function sugestoes(){
+  const l=dados.sugestoes||[]; $('seguir').hidden=!l.length||!dados.livros.length;
+  $('sfilas').replaceChildren(...l.map(x=>{
+    const li=el('li'), a=el('button','vaga-b'), pl=el('div','placa dois'), v=volume({capa:capaSug(x),src:'/sugestao/'+x.id,paginas:300,pos:0});
+    pl.append(el('b','',x.titulo),el('small','',x.autor),el('small','',x.motivo)); a.append(v,pl);
+    a.onclick=()=>{
+      const i=v.querySelector('img').cloneNode(); i.alt='Capa'; $('scapa').replaceChildren(i);
+      $('stit').textContent=x.titulo; $('squem').textContent=x.autor+(x.ano?`, ${x.ano}`:''); $('sporque').textContent=x.motivo+(x.pt?'. Há edição em português.':'');
+      $('sres').textContent=x.resumo||(x.resumo===null?'O resumo ainda está a ser traduzido no PC.':'Este livro não tem resumo disponível.'); $('dsug').showModal(); $('dsug').scrollTop=0;
+    };
+    li.append(a); return li;
+  }));
+}
+$('bsug').onclick=()=>$('dsug').close(); $('dsug').onclick=e=>{ if(e.target===$('dsug')) $('dsug').close(); };
 function emCurso(t){
   const li=el('li'), a=el(t.erro&&dados.link?'button':'div','vaga-b atrad'), v=volume(t), pl=el('div','placa'), r=el('div','anel');
   li.id='t'+t.id;
@@ -420,16 +452,17 @@ async function carregarNuvem(){
   }catch{
     try{ ({livros,lidos}=JSON.parse(localStorage.bibLista)); }catch{ avisar('Sem internet. Os livros aparecem aqui assim que houver ligação.'); return; }
   }
+  let sug=[]; livros=livros.filter(b=>{ if(b.id!=='sugestoes') return true; try{ sug=JSON.parse(b.titulo); }catch{} return false; });
   const q=lerPos(), nuvem=new Map(lidos.map(r=>[r.livro,[r.pagina,r.lido]]));
   const lista=livros.map(b=>{
     const [pos,quando]=[q[b.id],nuvem.get(b.id)].filter(Boolean).sort((x,y)=>Date.parse(y[1])-Date.parse(x[1]))[0]||[0,0];
     const [titulo,autor='']=b.titulo.split('\n');
     return {...b,titulo,autor,v:b.ficheiro,pos:Math.min(pos,b.paginas-1),lido:Date.parse(quando)/1e3||0};
   }).sort((a,b)=>a.titulo.localeCompare(b.titulo,'pt'));
-  const t=JSON.stringify(lista);
+  const t=JSON.stringify([lista,sug]);
   avisar('');
-  if(t!==retrato){ retrato=t; dados={livros:lista,trabalhos:[],maus:[]}; if(!L) desenhar(); }
-  enviarPos(); guardarTodos(lista);
+  if(t!==retrato){ retrato=t; dados={livros:lista,trabalhos:[],maus:[],sugestoes:sug}; if(!L) desenhar(); }
+  enviarPos(); guardarTodos(lista,sug.map(capaSug));
 }
 async function enviarPos(){
   const q=lerPos(), ids=new Set(dados.livros.map(b=>b.id)), linhas=Object.entries(q).filter(([id])=>ids.has(id)).map(([livro,[pagina,lido]])=>({livro,pagina,lido}));
@@ -438,11 +471,12 @@ async function enviarPos(){
   // as posições ficam também guardadas aqui, para continuar sem internet; vale sempre a mais recente
 }
 let aGuardar=false;
-async function guardarTodos(lista){ // traz todos os livros para o aparelho e apaga os que saíram da estante
+async function guardarTodos(lista,capas){ // traz todos os livros para o aparelho e apaga os que saíram da estante
   if(aGuardar) return; aGuardar=true;
   try{
+    for(const k of capas) await ficheiro(k).catch(()=>{});
     for(const b of lista){ await ficheiro(b.capa).catch(()=>{}); await ficheiro(b.ficheiro).catch(()=>{}); }
-    const c=await caches.open('bib-livros'), fica=new Set(lista.flatMap(b=>['/f/'+b.capa,'/f/'+b.ficheiro]));
+    const c=await caches.open('bib-livros'), fica=new Set([...lista.flatMap(b=>[b.capa,b.ficheiro]),...capas].map(k=>'/f/'+k));
     for(const k of await c.keys()) if(!fica.has(decodeURI(new URL(k.url).pathname))) c.delete(k);
   }finally{ aGuardar=false; }
 }
@@ -497,10 +531,20 @@ async function sincronizar(){
       const lixo=velho?[velho.ficheiro!==f&&velho.ficheiro,velho.capa!==c&&velho.capa].filter(Boolean):[];
       if(lixo.length) await sb.storage.from('biblioteca').remove(lixo);
     }
-    const aqui=new Set(dados.livros.map(b=>b.id)), sai=la.filter(r=>!aqui.has(r.id));
+    const aqui=new Set(dados.livros.map(b=>b.id)), sai=la.filter(r=>!aqui.has(r.id)&&r.id!=='sugestoes');
     if(sai.length&&!dados.maus.length){ // tirado da estante no PC: sai também da nuvem
       const r=await sb.from('livros_bib').delete().in('id',sai.map(r=>r.id)); if(r.error) throw r.error;
       await sb.storage.from('biblioteca').remove(sai.flatMap(r=>[r.ficheiro,r.capa]));
+    }
+    const sug=dados.sugestoes, titulo=JSON.stringify(sug||[]), velho=ja.get('sugestoes')?.titulo;
+    if(sug&&titulo!==(velho||'[]')){
+      let la=[]; try{ la=JSON.parse(velho||'[]').map(capaSug); }catch{}
+      for(const x of sug) if(!la.includes(capaSug(x))){
+        const q=await fetch('/sugestao/'+x.id); if(!q.ok) throw Error(x.id);
+        const r=await sb.storage.from('biblioteca').upload(capaSug(x),await q.blob(),{upsert:true,contentType:'image/jpeg'}); if(r.error) throw r.error;
+      }
+      const r=await sb.from('livros_bib').upsert({id:'sugestoes',titulo,paginas:0,forma:1,ficheiro:'',capa:''}); if(r.error) throw r.error;
+      const lixo=la.filter(k=>!sug.some(x=>capaSug(x)===k)); if(lixo.length) await sb.storage.from('biblioteca').remove(lixo);
     }
     $('online').textContent='Online';
   }catch{ falhou=true; $('online').textContent='Online: falhou, tento outra vez'; }
