@@ -175,6 +175,11 @@ dialog .falha{color:#8d1522;margin:4px 0 0;min-height:1.5em}
 #cursor::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3d0,#d9ab5e 60%,#9c6f2c);box-shadow:0 2px 8px rgba(0,0,0,.6)}
 .limpo #cima{transform:translateY(-110%);visibility:hidden}
 .limpo #baixo{transform:translateY(110%);visibility:hidden}
+/* sair do livro com um toque, também quando as barras estão escondidas */
+#sair{position:absolute;z-index:4;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--ouro-claro);background:#2b170d;box-shadow:inset 0 0 0 1px rgba(227,187,116,.5),0 2px 8px rgba(0,0,0,.4);transition:opacity .25s,visibility .25s}
+#sair svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;stroke-linecap:round;fill:none}
+#leitor:not(.limpo) #sair{opacity:0;visibility:hidden}
+.noite #sair{opacity:.6}
 #erro{position:absolute;inset:auto 20px 96px;z-index:6;text-align:center;background:var(--marfim);color:var(--tinta);padding:14px;border-radius:8px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -198,6 +203,7 @@ dialog .falha{color:#8d1522;margin:4px 0 0;min-height:1.5em}
     <p id="ltxt" role="status" hidden></p>
     <h3 id="htom">Papel</h3><div id="papeis" role="radiogroup" aria-labelledby="htom"></div><p id="qual"></p>
   </div>
+  <button id="sair" aria-label="Fechar o livro e voltar à estante"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
   <p id="espera" role="status" hidden>A preparar o livro…</p>
   <div id="livro"><div id="pasta"></div><div class="resma" id="resE"></div><div class="resma" id="resD"></div>
     <div class="lado" id="esq"></div><div class="lado" id="dir"></div><div id="sombra"></div><div id="folha" hidden></div></div>
@@ -709,7 +715,7 @@ async function virar(d){ if(await pegar(d)) largar(true); }
 let dedo=null;
 const ampliado=()=>window.visualViewport&&visualViewport.scale>1.05;
 $('leitor').addEventListener('pointerdown',e=>{
-  if(e.target.closest('.barra,#ajustes')) return;
+  if(e.target.closest('.barra,#ajustes,#sair')) return;
   if(aberto()){ painel(false); dedo=null; return; }                  // o primeiro toque fora só fecha o painel
   if(!e.isPrimary||ampliado()){ dedo=null; return; }
   dedo={id:e.pointerId,x:e.clientX,t:e.timeStamp,dx:0};
@@ -745,7 +751,7 @@ addEventListener('keydown',e=>{
 });
 $('cursor').oninput=e=>{ $('conta').textContent=`${e.target.value} de ${tot()}`; trilho(); };
 $('cursor').onchange=e=>{ const n=e.target.value-1; vira=null; $('folha').hidden=true; p=duplo?n+n%2:n; mostrar(); gravar(); };
-$('volta').onclick=()=>{ location.hash=''; };
+$('volta').onclick=$('sair').onclick=()=>{ location.hash=''; };
 addEventListener('resize',()=>{ if(L&&!ampliado()&&!$('leitor').classList.contains('compor')) medir(); });
 
 function rota(){
