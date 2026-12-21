@@ -241,7 +241,7 @@ dialog .falha{color:#8d1522;margin:4px 0 0;min-height:1.5em}
   <div class="barra" id="baixo"><input type="range" id="cursor" min="1" aria-label="Página"><span id="conta"></span></div>
 </section>
 
-<input type="file" id="ficheiro" accept="application/pdf,.pdf" hidden>
+<input type="file" id="ficheiro" accept="application/pdf,.pdf,application/epub+zip,.epub" hidden>
 <div id="larga" hidden>Larga aqui o livro</div>
 <dialog id="dnovo" aria-labelledby="dtit"><h2 id="dtit"></h2><p id="dtxt"></p>
   <button class="bt" id="btrad">Traduzir para português</button><button class="bt leve" id="bja">Já está em português</button><button class="bt leve" id="bnao">Cancelar</button></dialog>
@@ -305,7 +305,7 @@ function desenhar(){
   document.querySelectorAll('.pc').forEach(e=>e.hidden=!pc);
   avisar(maus.length?`Não consegui abrir: ${maus.join(', ')}`:'');
   $('vazia').hidden=livros.length+trabalhos.length>0;
-  $('vaziatxt').textContent=pc?'Junta um PDF e ele aparece aqui com capa. Se estiver noutra língua, a Biblioteca traduz.':'Assim que houver livros no PC, aparecem aqui.';
+  $('vaziatxt').textContent=pc?'Junta um PDF ou EPUB e ele aparece aqui com capa. Se estiver noutra língua, a Biblioteca traduz.':'Assim que houver livros no PC, aparecem aqui.';
   const d=[...livros].sort((a,b)=>b.lido-a.lido)[0], D=$('destaque'); D.hidden=!d;
   if(d){
     const vaga=el('button','vaga'), v=volume(d), t=el('div','texto'), b=el('button','bt',d.pos>0?'Continuar a ler':'Começar a ler');
@@ -358,14 +358,15 @@ function progresso(t,li=$('t'+t.id)){
 let escolhido=null;
 function perguntar(f){
   if(!f||!dados.link) return;
-  escolhido=f; $('dtit').textContent=f.name.replace(/\.pdf$/i,''); $('dtxt').textContent='Este livro precisa de ser traduzido?';
+  escolhido=f; $('dtit').textContent=f.name.replace(/\.(pdf|epub)$/i,''); $('dtxt').textContent='Este livro precisa de ser traduzido?';
   $('btrad').hidden=$('bja').hidden=false; $('bnao').textContent='Cancelar'; $('dnovo').showModal();
 }
 async function enviar(traduzir){
-  $('dtxt').textContent='A pôr na estante'; $('btrad').hidden=$('bja').hidden=true;
+  $('dtxt').textContent=/\.epub$/i.test(escolhido.name)?'A preparar as páginas. Num livro grande demora cerca de um minuto.':'A pôr na estante'; $('bnao').hidden=true; $('btrad').hidden=$('bja').hidden=true;
   let erro='';
-  try{ const r=await fetch(`/api/novo?nome=${encodeURIComponent(escolhido.name)}&traduzir=${traduzir?1:0}`,{method:'POST',headers:CAB,body:escolhido}); if(!r.ok) erro=await r.text()||'Este PDF é grande demais.'; }
+  try{ const r=await fetch(`/api/novo?nome=${encodeURIComponent(escolhido.name)}&traduzir=${traduzir?1:0}`,{method:'POST',headers:CAB,body:escolhido}); if(!r.ok) erro=await r.text()||'Este livro é grande demais.'; }
   catch{ erro='Não consegui ler este ficheiro.'; }
+  $('bnao').hidden=false;
   if(erro){ $('dtxt').textContent=erro; $('bnao').textContent='Fechar'; return; }
   $('dnovo').close(); carregar();
 }
@@ -652,22 +653,25 @@ async function compor(){ // aplica a letra escolhida ao livro aberto
 const NUMS={}; 'um dois tres quatro cinco seis sete oito nove dez onze doze treze quatorze quinze dezasseis dezassete dezoito dezanove vinte'.split(' ').forEach((w,i)=>NUMS[w]=i+1);
 Object.assign(NUMS,{uma:1,duas:2,catorze:14,dezesseis:16,dezessete:17,dezenove:19,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100});
 const PEQ=new Set('a o e as os de do da dos das em no na para por com um uma'.split(' ')), CAP=/^(cap[ií]tulo|chapter)\b/i;
+const ROMANO=/^(?=.)M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$/;
+const romano=w=>[...w].reduce((n,c,i,a)=>{ const v={I:1,V:5,X:10,L:50,C:100,D:500,M:1000}, k=v[c]; return n+(k<(v[a[i+1]]||0)?-k:k); },0);
 function bonito(x){ // TÍTULOS AOS GRITOS -> Títulos Assim
-  x=x.replace(/[\s:–—-]+$/,'').replace(/^[\s:.–—-]+/,'');
-  return x===x.toUpperCase()?x.toLowerCase().split(' ').map((w,i)=>i&&PEQ.has(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' '):x;
+  x=x.replace(/[\s:–—-]+$/,'').replace(/([^.])\.$/,'$1').replace(/^[\s:.–—-]+/,'');
+  return x===x.toUpperCase()?x.split(' ').map((o,i)=>{ const w=o.toLowerCase(); return ROMANO.test(o)&&!(i&&PEQ.has(w))?o:i&&PEQ.has(w)?w:w.charAt(0).toUpperCase()+w.slice(1); }).join(' '):x;
 }
 function numero(x){ // "CAPÍTULO VINTE E UM – WEST" -> [21,'West']; sem número legível, salta a palavra que lá está
   const ws=x.split(/\s+/).slice(1), limpa=w=>(w||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,''); let n=0,i=0;
   if(/^\d+$/.test(limpa(ws[0]))){ n=+limpa(ws[0]); i=1; }
+  else if(ROMANO.test(limpa(ws[0]).toUpperCase())){ n=romano(limpa(ws[0]).toUpperCase()); i=1; }
   else while(NUMS[limpa(ws[i])]||(i&&limpa(ws[i])==='e'&&NUMS[limpa(ws[i+1])])) n+=NUMS[limpa(ws[i++])]||0;
   return [n||null,bonito(ws.slice(i||1).join(' ').replace(/^de /i,''))];
 }
 function capitulos(itens){ // [{i,nome}]
-  const g=[];                                                     // títulos seguidos ("CAPÍTULO 1", "Bash") são uma só entrada
+  const temCaps=itens.some(it=>it[0]==='h'&&CAP.test(it[1])), g=[];  // títulos seguidos ("CAPÍTULO 1", "Bash") são uma só entrada
   itens.forEach((it,i)=>{
     if(it[0]!=='h') return;
-    const u=g.at(-1), longo=it[1].length>60||(/[.!?]$/.test(it[1])&&it[1]!==it[1].toUpperCase()), cap=CAP.test(it[1]);
-    if(u&&u.fim===i-1&&!cap){ u.fim=i; if(!longo) u.mais.push(bonito(it[1])); return; }
+    const u=g.at(-1), longo=it[1].length>60||(temCaps&&/[.!?]$/.test(it[1])&&it[1]!==it[1].toUpperCase()), cap=CAP.test(it[1]);
+    if(u&&u.fim===i-1&&!cap){ u.fim=i; if(it[1].length<=60) u.mais.push(bonito(it[1])); return; }
     g.push({i,fim:i,texto:it[1],longo,cap,mais:[]});
   });
   const caps=[];
