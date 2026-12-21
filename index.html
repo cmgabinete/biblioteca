@@ -146,14 +146,18 @@ dialog .falha{color:#8d1522;margin:4px 0 0;min-height:1.5em}
 #cima{top:0;padding:calc(9px + env(safe-area-inset-top)) 20px 9px;box-shadow:inset 0 -1px 0 rgba(227,187,116,.4),0 10px 26px rgba(0,0,0,.5)}
 #baixo{bottom:0;padding:8px 28px calc(8px + env(safe-area-inset-bottom));box-shadow:inset 0 1px 0 rgba(227,187,116,.4),0 -10px 26px rgba(0,0,0,.5)}
 #volta{flex:none}
-#baj{flex:none;margin-left:auto;font:400 23px/1 var(--livro);padding:0 18px}
-#baj[aria-expanded=true]{color:var(--tinta);background:var(--folha-ouro)}
+#bcap{flex:none;display:flex;align-items:center;gap:10px}
+#bcap svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;fill:none}
+@media(max-width:640px){#bcap{padding:0 14px}#bcap span{display:none}}
+#nome{margin-right:auto}
+#baj{flex:none;font:400 23px/1 var(--livro);padding:0 18px}
+.barra .bt[aria-expanded=true]{color:var(--tinta);background:var(--folha-ouro)}
 /* letra e papel */
-#ajustes{position:absolute;z-index:6;top:calc(74px + env(safe-area-inset-top));right:20px;width:min(372px,calc(100vw - 24px));padding:20px 22px 22px;border-radius:12px;color:var(--marfim);
+.painel{position:absolute;z-index:6;top:calc(74px + env(safe-area-inset-top));right:20px;width:min(372px,calc(100vw - 40px));padding:20px 22px 22px;border-radius:12px;color:var(--marfim);
   background:linear-gradient(#2f1a0f,#1c0f08);box-shadow:inset 0 0 0 1px rgba(227,187,116,.42),0 18px 44px rgba(0,0,0,.6);transform-origin:calc(100% - 34px) 0;transition:opacity .18s,transform .22s var(--suave),visibility .22s}
-#ajustes.fora{opacity:0;visibility:hidden;transform:scale(.96)}
-#ajustes h3{font:400 19px/1.2 var(--livro);color:var(--ouro-claro)}
-#ajustes h3:not(:first-child){margin-top:22px}
+.painel.fora{opacity:0;visibility:hidden;transform:scale(.96)}
+.painel h3{font:400 19px/1.2 var(--livro);color:var(--ouro-claro)}
+.painel h3:not(:first-child){margin-top:22px}
 #letras{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;margin-top:12px;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(227,187,116,.42);background:rgba(255,233,190,.06)}
 #letras button{height:56px;font-family:var(--livro);color:var(--ouro-claro);border-radius:10px;transition:background .16s}
 #letras button:active{background:rgba(255,233,190,.16)}
@@ -166,6 +170,17 @@ dialog .falha{color:#8d1522;margin:4px 0 0;min-height:1.5em}
 #papeis button[aria-checked=true]{outline:2px solid var(--ouro);outline-offset:3px}
 #papeis button:focus-visible{outline:3px solid var(--ouro-claro);outline-offset:3px}
 #qual{margin-top:12px;font-size:14px;color:#e4cfa9;text-align:center}
+#indice{display:flex;flex-direction:column;width:min(420px,calc(100vw - 40px));max-height:calc(100% - 158px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:20px 0 0;overflow:hidden}
+#indice h3{padding:0 22px 14px;box-shadow:inset 0 -1px 0 rgba(227,187,116,.3)}
+#caps{list-style:none;padding:8px 10px 12px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-color:#6b4527 transparent}
+#caps button{display:flex;align-items:baseline;gap:14px;width:100%;min-height:48px;padding:12px;border-radius:8px;text-align:left;font:400 18px/1.3 var(--livro);transition:background .16s}
+#caps b{flex:1;min-width:0;font-weight:400}
+#caps small{flex:none;font:400 14px var(--ui);color:#d9c19a}
+#caps button:active{background:rgba(255,233,190,.16)}
+@media(hover:hover){#caps button:hover{background:rgba(255,233,190,.09)}}
+#caps [aria-current]{color:var(--tinta);background:var(--folha-ouro)}
+#caps [aria-current] small{color:var(--tinta)}
+#caps button:focus-visible{outline-offset:-3px}
 #espera{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 26px;border-radius:10px;font:400 22px/1.2 var(--livro);white-space:nowrap;color:var(--ouro-claro);background:#24130b;box-shadow:inset 0 0 0 1px rgba(227,187,116,.42),0 10px 28px rgba(0,0,0,.5)}
 #leitor.compor #livro{visibility:hidden}
 #nome{min-width:0;font:400 22px/1.25 var(--livro);color:var(--ouro-claro);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -196,8 +211,9 @@ dialog .falha{color:#8d1522;margin:4px 0 0;min-height:1.5em}
 </main>
 
 <section id="leitor" aria-label="Leitor" hidden>
-  <div class="barra" id="cima"><button class="bt leve" id="volta">Estante</button><span id="nome"></span><button class="bt leve" id="baj" aria-label="Letra e papel" aria-expanded="false" aria-controls="ajustes">Aa</button></div>
-  <div id="ajustes" class="fora" role="group" aria-label="Letra e papel">
+  <div class="barra" id="cima"><button class="bt leve" id="volta">Estante</button><span id="nome"></span><button class="bt leve" id="bcap" aria-label="Capítulos" aria-expanded="false" aria-controls="indice" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5h10M7 10h10M7 15h10M3 5h.01M3 10h.01M3 15h.01"/></svg><span>Capítulos</span></button><button class="bt leve" id="baj" aria-label="Letra e papel" aria-expanded="false" aria-controls="ajustes">Aa</button></div>
+  <div id="indice" class="painel fora" role="group" aria-labelledby="hind"><h3 id="hind">Capítulos</h3><ol id="caps"></ol></div>
+  <div id="ajustes" class="painel fora" role="group" aria-label="Letra e papel">
     <h3>Tamanho da letra</h3>
     <div id="letras"><button id="bmenos" aria-label="Letra mais pequena">A</button><span id="quanto" role="status"></span><button id="bmais" aria-label="Letra maior">A</button></div>
     <p id="ltxt" role="status" hidden></p>
@@ -588,6 +604,59 @@ async function compor(){ // aplica a letra escolhida ao livro aberto
   vira=null; duplo=false; p=paginaDoFio(); $('cursor').max=tot(); $('leitor').classList.remove('compor'); medir(); return true;
 }
 
+/* índice de capítulos, a partir dos títulos do livro */
+const NUMS={}; 'um dois tres quatro cinco seis sete oito nove dez onze doze treze quatorze quinze dezasseis dezassete dezoito dezanove vinte'.split(' ').forEach((w,i)=>NUMS[w]=i+1);
+Object.assign(NUMS,{uma:1,duas:2,catorze:14,dezesseis:16,dezessete:17,dezenove:19,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100});
+const PEQ=new Set('a o e as os de do da dos das em no na para por com um uma'.split(' ')), CAP=/^(cap[ií]tulo|chapter)\b/i;
+function bonito(x){ // TÍTULOS AOS GRITOS -> Títulos Assim
+  x=x.replace(/[\s:–—-]+$/,'').replace(/^[\s:.–—-]+/,'');
+  return x===x.toUpperCase()?x.toLowerCase().split(' ').map((w,i)=>i&&PEQ.has(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' '):x;
+}
+function numero(x){ // "CAPÍTULO VINTE E UM – WEST" -> [21,'West']; sem número legível, salta a palavra que lá está
+  const ws=x.split(/\s+/).slice(1), limpa=w=>(w||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,''); let n=0,i=0;
+  if(/^\d+$/.test(limpa(ws[0]))){ n=+limpa(ws[0]); i=1; }
+  else while(NUMS[limpa(ws[i])]||(i&&limpa(ws[i])==='e'&&NUMS[limpa(ws[i+1])])) n+=NUMS[limpa(ws[i++])]||0;
+  return [n||null,bonito(ws.slice(i||1).join(' ').replace(/^de /i,''))];
+}
+function capitulos(itens){ // [{i,nome}]
+  const g=[];                                                     // títulos seguidos ("CAPÍTULO 1", "Bash") são uma só entrada
+  itens.forEach((it,i)=>{
+    if(it[0]!=='h') return;
+    const u=g.at(-1), longo=it[1].length>60||(/[.!?]$/.test(it[1])&&it[1]!==it[1].toUpperCase()), cap=CAP.test(it[1]);
+    if(u&&u.fim===i-1&&!cap){ u.fim=i; if(!longo) u.mais.push(bonito(it[1])); return; }
+    g.push({i,fim:i,texto:it[1],longo,cap,mais:[]});
+  });
+  const caps=[];
+  for(const e of g){ if(e.cap) [e.n,e.resto]=numero(e.texto); else if(e.longo&&e.mais.length){ e.cap=true; e.n=null; e.resto=''; } if(e.cap) caps.push(e); }
+  // a tradução estraga alguns títulos: os números que fazem sequência servem de âncora e corrigem os do meio
+  const melhor=caps.map(()=>null);
+  caps.forEach((c,j)=>{ if(!c.n) return; let m={k:1,de:-1}; for(let i=0;i<j;i++) if(melhor[i]&&c.n-caps[i].n>=j-i&&melhor[i].k+1>m.k) m={k:melhor[i].k+1,de:i}; melhor[j]=m; });
+  let a=-1; melhor.forEach((m,j)=>{ if(m&&(a<0||m.k>melhor[a].k)) a=j; });
+  const anc=[]; for(let j=a;j>=0;j=melhor[j].de) anc.unshift(caps[j]);
+  const poe=(e,n)=>{ e.cap=true; e.nome=[`Capítulo ${n}`,e.resto,...e.mais].filter(Boolean).join(', '); };
+  anc.forEach((c,k)=>{
+    const ant=k?anc[k-1]:{n:0,i:-1}, falta=c.n-ant.n-1, entre=g.filter(e=>e.i>ant.i&&e.i<c.i), m=entre.filter(e=>e.cap), l=entre.filter(e=>e.longo&&!e.cap);
+    const usa=m.length===falta?m:m.length+l.length===falta&&k?entre.filter(e=>e.cap||e.longo):[];
+    usa.forEach((e,q)=>poe(e,ant.n+q+1)); poe(c,c.n);
+  });
+  if(anc.length){ let n=anc.at(-1).n; for(const e of caps) if(e.i>anc.at(-1).i){ if(e.n) break; poe(e,++n); } }
+  const ini=caps[0]?.i??-1;
+  return g.filter(e=>e.nome||(!e.longo&&!/^[ií]ndice$/i.test(e.texto.trim())&&(e.i>=ini||/^(nota|pr[óo]logo|introdu|pref[áa]cio|aviso|dedicat)/i.test(e.texto))))
+    .map(e=>({i:e.i,nome:e.nome||[bonito(e.texto),...e.mais].join(', ')}));
+}
+let caps=[];
+const paginaDe=i=>{ if(!fluxo) return textoAberto.itens[i][2]; let n=0; while(n+1<fluxo.length&&antes(fluxo[n+1].ini,[i,0])<=0) n++; return n; };
+let textoAberto=null;
+function listarCaps(){
+  const fim=duplo?p:visivel(), ps=caps.map(c=>paginaDe(c.i)); let agora=-1; ps.forEach((n,k)=>{ if(n<=fim) agora=k; });
+  $('caps').replaceChildren(...caps.map((c,k)=>{
+    const li=el('li'), b=el('button'); b.append(el('b','',c.nome),el('small','',String(ps[k]+1))); if(k===agora) b.setAttribute('aria-current','true');
+    b.onclick=()=>{ const n=paginaDe(c.i); painel(null); vira=null; $('folha').hidden=true; p=duplo?n+n%2:n; mostrar(); gravar(); $('leitor').classList.add('limpo'); };
+    li.append(b); return li;
+  }));
+  const u=$('caps'), x=u.querySelector('[aria-current]'); u.scrollTop=x?x.offsetTop-u.offsetTop-u.clientHeight/2+30:0;
+}
+
 // página simples: p é a página visível. Livro aberto: p é par, a página da direita; a da esquerda é p-1.
 const tot=()=>fluxo?fluxo.length:L.paginas, passo=()=>duplo?2:1, limite=()=>duplo?tot()-tot()%2:tot()-1;
 const existe=i=>i>=0&&i<tot(), visivel=()=>duplo?Math.max(0,p-1):p, N=18, tiras=[];
@@ -614,8 +683,10 @@ function mudarLetra(d){ letra=Math.max(0,Math.min(LETRAS.length-1,letra+d)); loc
 TONS.forEach(([nome,papel,tinta],i)=>{ const b=el('button','','Aa'); b.setAttribute('role','radio'); b.setAttribute('aria-label',nome); b.style.cssText=`background:${papel};color:${tinta}`; b.onclick=()=>mudarTom(i); $('papeis').append(b); });
 $('papeis').onkeydown=e=>{ const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key]; if(!d) return; e.preventDefault(); mudarTom((tom+d+TONS.length)%TONS.length); $('papeis').children[tom].focus(); };
 $('bmenos').onclick=()=>mudarLetra(-1); $('bmais').onclick=()=>mudarLetra(1);
-const painel=abre=>{ $('ajustes').classList.toggle('fora',!abre); $('baj').setAttribute('aria-expanded',abre); }, aberto=()=>!$('ajustes').classList.contains('fora');
-$('baj').onclick=()=>painel(!aberto());
+const PAINEIS={ajustes:'baj',indice:'bcap'}, aberto=()=>Object.keys(PAINEIS).find(k=>!$(k).classList.contains('fora'));
+function painel(qual){ for(const k in PAINEIS){ $(k).classList.toggle('fora',k!==qual); $(PAINEIS[k]).setAttribute('aria-expanded',k===qual); } }
+$('baj').onclick=()=>painel(aberto()==='ajustes'?null:'ajustes');
+$('bcap').onclick=()=>{ const abre=aberto()!=='indice'; painel(abre?'indice':null); if(abre) listarCaps(); };
 luz();
 function medir(){
   if(!L) return;
@@ -715,8 +786,8 @@ async function virar(d){ if(await pegar(d)) largar(true); }
 let dedo=null;
 const ampliado=()=>window.visualViewport&&visualViewport.scale>1.05;
 $('leitor').addEventListener('pointerdown',e=>{
-  if(e.target.closest('.barra,#ajustes,#sair')) return;
-  if(aberto()){ painel(false); dedo=null; return; }                  // o primeiro toque fora só fecha o painel
+  if(e.target.closest('.barra,.painel,#sair')) return;
+  if(aberto()){ painel(null); dedo=null; return; }                  // o primeiro toque fora só fecha o painel
   if(!e.isPrimary||ampliado()){ dedo=null; return; }
   dedo={id:e.pointerId,x:e.clientX,t:e.timeStamp,dx:0};
 });
@@ -744,7 +815,7 @@ function solta(e){
 addEventListener('pointerup',solta); addEventListener('pointercancel',solta);
 addEventListener('keydown',e=>{
   if(!L||e.target===$('cursor')||e.defaultPrevented) return;
-  if(e.key==='Escape'&&aberto()){ painel(false); $('baj').focus(); return; }
+  if(e.key==='Escape'&&aberto()){ const b=PAINEIS[aberto()]; painel(null); $(b).focus(); return; }
   if(e.key==='ArrowRight'||e.key==='PageDown') virar(1);
   else if(e.key==='ArrowLeft'||e.key==='PageUp') virar(-1);
   else if(e.key==='Escape') location.hash='';
@@ -757,11 +828,13 @@ addEventListener('resize',()=>{ if(L&&!ampliado()&&!$('leitor').classList.contai
 function rota(){
   const b=dados.livros.find(b=>b.id===location.hash.slice(1));
   $('estante').hidden=!!b; $('leitor').hidden=!b;
-  if(!b){ L=null; vira=null; fluxo=null; vez++; painel(false); $('espera').hidden=true; imgs.clear(); document.title='Biblioteca'; desenhar(); scrollTo(0,0); return; }
-  L=b; fluxo=null; painel(false); imgs.clear(); document.title=b.titulo;
+  if(!b){ L=null; vira=null; fluxo=null; vez++; painel(null); $('espera').hidden=true; imgs.clear(); document.title='Biblioteca'; desenhar(); scrollTo(0,0); return; }
+  L=b; fluxo=null; painel(null); caps=[]; $('bcap').hidden=true; imgs.clear(); document.title=b.titulo;
   $('nome').textContent=b.titulo; $('erro').hidden=true; $('leitor').classList.remove('limpo');
   fio=[Math.min(b.pos,b.paginas-1)]; try{ const f=JSON.parse(localStorage['bibFio-'+b.id]); if(f[0]===fio[0]) fio=f; }catch{}
-  $('leitor').classList.add('compor'); compor(); registar(); setTimeout(()=>{ if(L===b&&!aberto()) $('leitor').classList.add('limpo'); },2500);
+  $('leitor').classList.add('compor'); compor(); registar();
+  textoDe(b).then(t=>{ if(L!==b||!t) return; textoAberto=t; caps=capitulos(t.itens); $('bcap').hidden=!caps.length; },()=>{});
+  setTimeout(()=>{ if(L===b&&!aberto()) $('leitor').classList.add('limpo'); },2500);
 }
 addEventListener('hashchange',rota);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!L) carregar(); });
