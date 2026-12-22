@@ -144,8 +144,9 @@ dialog .falha{color:#8d1522;margin:4px 0 0;min-height:1.5em}
 .lado.tem{background:var(--papel)}
 .lado img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
 .lado::after{content:"";position:absolute;inset:0;pointer-events:none}
-.duplo #esq.tem::after{background:linear-gradient(270deg,rgba(62,34,10,.46),rgba(62,34,10,.13) 5%,transparent 15%,rgba(255,255,255,.22) 24%,transparent 46%)}
-.duplo #dir.tem::after{background:linear-gradient(90deg,rgba(62,34,10,.46),rgba(62,34,10,.13) 5%,transparent 15%,rgba(255,255,255,.22) 24%,transparent 46%)}
+/* a sombra fica na margem (o texto começa aos 7%): por cima das letras tirava-lhes contraste */
+.duplo #esq.tem::after{background:linear-gradient(270deg,rgba(62,34,10,.4),rgba(62,34,10,.12) 3%,transparent 7%)}
+.duplo #dir.tem::after{background:linear-gradient(90deg,rgba(62,34,10,.4),rgba(62,34,10,.12) 3%,transparent 7%)}
 #livro:not(.duplo) #dir::after{background:linear-gradient(90deg,rgba(62,34,10,.22),transparent 5%)}
 #sombra{position:absolute;top:0;height:100%;pointer-events:none;opacity:0}
 #folha{position:absolute;top:0;height:100%;transform-style:preserve-3d}
@@ -157,8 +158,8 @@ dialog .falha{color:#8d1522;margin:4px 0 0;min-height:1.5em}
 #leitor.noite{background:linear-gradient(rgba(8,4,2,.86),rgba(5,3,1,.95)),url(estante.jpg) 50% 8%/auto 300%}
 .noite #pasta{background:linear-gradient(90deg,#2a0a12,#3b0f19 47%,#1f070c 50%,#3b0f19 53%,#2a0a12);box-shadow:0 26px 60px rgba(0,0,0,.65)}
 .noite .resma{background:repeating-linear-gradient(90deg,#3a2d20 0 1px,#1d150e 1px 2px)}
-#leitor.noite #livro.duplo #esq.tem::after{background:linear-gradient(270deg,rgba(0,0,0,.6),rgba(0,0,0,.2) 5%,transparent 15%)}
-#leitor.noite #livro.duplo #dir.tem::after{background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.2) 5%,transparent 15%)}
+#leitor.noite #livro.duplo #esq.tem::after{background:linear-gradient(270deg,rgba(0,0,0,.6),rgba(0,0,0,.2) 3%,transparent 7%)}
+#leitor.noite #livro.duplo #dir.tem::after{background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.2) 3%,transparent 7%)}
 .noite .face::after{background:linear-gradient(90deg,rgb(0 0 0/calc(var(--a,0)*1.5)),rgb(0 0 0/calc(var(--b,0)*1.5)))}
 .barra{position:absolute;left:0;right:0;z-index:5;display:flex;align-items:center;gap:18px;background:linear-gradient(#2b170d,#1a0d07);transition:transform .3s var(--suave),visibility .3s}
 #cima{top:0;padding:calc(9px + env(safe-area-inset-top)) 20px 9px;box-shadow:inset 0 -1px 0 rgba(227,187,116,.4),0 10px 26px rgba(0,0,0,.5)}
@@ -182,7 +183,9 @@ dialog .falha{color:#8d1522;margin:4px 0 0;min-height:1.5em}
 #letras button:active{background:rgba(255,233,190,.16)}
 #letras button:disabled{opacity:.3;cursor:default;background:none}
 #bmenos{font-size:19px}#bmais{font-size:31px}
-#quanto{text-align:center;font-size:16px;border:solid rgba(227,187,116,.3);border-width:0 1px;line-height:32px}
+#ajustes .par{display:flex;justify-content:space-between;align-items:baseline}
+#quanto{font:400 16px/1.2 system-ui,sans-serif;color:var(--marfim);font-variant-numeric:tabular-nums}
+#regra{width:100%;touch-action:none}
 #ltxt{margin-top:10px;font-size:14px;line-height:1.4;color:#e4cfa9}
 #papeis{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:12px}
 #papeis button{aspect-ratio:1/1.22;border-radius:4px 7px 7px 4px;font:400 21px/1 var(--livro);box-shadow:inset 0 0 0 1px rgba(227,187,116,.45),inset 5px 0 6px -4px rgba(0,0,0,.4)}
@@ -226,9 +229,9 @@ dialog .falha{color:#8d1522;margin:4px 0 0;min-height:1.5em}
 #leitor.compor #livro{visibility:hidden}
 #nome{min-width:0;font:400 22px/1.25 var(--livro);color:var(--ouro-claro);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #conta{font:400 18px var(--livro);min-width:112px;text-align:right}
-#cursor{flex:1;min-width:0;height:44px;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
-#cursor::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--ouro) var(--k,0%),rgba(255,233,190,.2) var(--k,0%))}
-#cursor::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3d0,#d9ab5e 60%,#9c6f2c);box-shadow:0 2px 8px rgba(0,0,0,.6)}
+#cursor,#regra{flex:1;min-width:0;height:44px;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+#cursor::-webkit-slider-runnable-track,#regra::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--ouro) var(--k,0%),rgba(255,233,190,.2) var(--k,0%))}
+#cursor::-webkit-slider-thumb,#regra::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3d0,#d9ab5e 60%,#9c6f2c);box-shadow:0 2px 8px rgba(0,0,0,.6)}
 .limpo #cima{transform:translateY(-110%);visibility:hidden}
 .limpo #baixo{transform:translateY(110%);visibility:hidden}
 /* sair do livro com um toque, também quando as barras estão escondidas */
@@ -267,8 +270,8 @@ dialog .falha{color:#8d1522;margin:4px 0 0;min-height:1.5em}
   <div id="marcas" class="painel vista fora" role="group" aria-labelledby="hmar"><h3 id="hmar">Sublinhados</h3><p id="semfrases">Carrega numa palavra até ela ficar marcada e arrasta até ao fim da frase. Depois escolhe uma cor.</p><ul id="frases"></ul></div>
   <div id="cores" role="group" aria-label="Cor do sublinhado" hidden></div>
   <div id="ajustes" class="painel fora" role="group" aria-label="Letra e papel">
-    <h3>Tamanho da letra</h3>
-    <div id="letras"><button id="bmenos" aria-label="Letra mais pequena">A</button><span id="quanto" role="status"></span><button id="bmais" aria-label="Letra maior">A</button></div>
+    <h3 class="par">Tamanho da letra <span id="quanto" role="status"></span></h3>
+    <div id="letras"><button id="bmenos" aria-label="Letra mais pequena">A</button><input type="range" id="regra" min="0" step="1" aria-label="Tamanho da letra"><button id="bmais" aria-label="Letra maior">A</button></div>
     <p id="ltxt" role="status" hidden></p>
     <h3 id="htom">Papel</h3><div id="papeis" role="radiogroup" aria-labelledby="htom"></div><p id="qual"></p>
   </div>
@@ -675,10 +678,10 @@ function documento(){
   }
   return pdf.d;
 }
-async function desenharPagina(i,w){ // como no PC: a página desenhada em papel creme
+async function desenharPagina(i,w,h){ // como no PC: a página desenhada em papel creme
   const pg=await (await documento()).getPage(i+1), vp=pg.getViewport({scale:w/pg.getViewport({scale:1}).width});
   const {papel,tinta:cor}=tomDe(), escuro=noite(), letras=(await pg.getTextContent()).items.reduce((n,t)=>n+t.str.trim().length,0);
-  const c=document.createElement('canvas'), x=c.getContext('2d'); c.width=Math.round(vp.width); c.height=Math.round(vp.height);
+  const c=document.createElement('canvas'), x=c.getContext('2d'); c.width=Math.round(vp.width); c.height=Math.abs(vp.height-h)<4?h:Math.round(vp.height); // 1 ou 2 pontos a mais obrigavam a redimensionar
   x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height);
   await pg.render({canvasContext:x,viewport:vp}).promise;
   const tinta=(modo,cor)=>{ x.globalCompositeOperation=modo; x.fillStyle=cor; x.fillRect(0,0,c.width,c.height); };
@@ -686,16 +689,16 @@ async function desenharPagina(i,w){ // como no PC: a página desenhada em papel 
   else if(escuro){ tinta('difference','#fff'); tinta('multiply',cor); tinta('screen',papel); }
   else{ tinta('multiply',papel); tinta('screen',cor); }
   if(!fluxo){ x.scale(w/420,w/420); await pintar(x,i); }
-  return URL.createObjectURL(await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9)));
+  return URL.createObjectURL(await new Promise(ok=>c.toBlob(ok,'image/jpeg',.96)));
 }
 
-async function paginaPC(i,w){ // o servidor desenha a página; os sublinhados pintam-se por cima
-  const u=`/pagina/${L.id}/${i}?w=${w}&v=${L.v}&papel=${tomDe().papel.slice(1)}&tinta=${tomDe().tinta.slice(1)}`;
+async function paginaPC(i,w,h){ // o servidor desenha a página; os sublinhados pintam-se por cima
+  const u=`/pagina/${L.id}/${i}?w=${w}&h=${h}&v=${L.v}&papel=${tomDe().papel.slice(1)}&tinta=${tomDe().tinta.slice(1)}`;
   if(!comNotas()||!itensDe()||!meus().length) return u;
   const m=new Image(); m.src=u; await m.decode();
   const c=document.createElement('canvas'), x=c.getContext('2d'); c.width=m.naturalWidth; c.height=m.naturalHeight; x.drawImage(m,0,0);
   if(!fluxo){ x.scale(c.width/420,c.width/420); await pintar(x,i); }
-  return URL.createObjectURL(await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92)));
+  return URL.createObjectURL(await new Promise(ok=>c.toBlob(ok,'image/jpeg',.96)));
 }
 
 /* ---------- no PC: envia para a nuvem os livros da estante ---------- */
@@ -750,17 +753,19 @@ setInterval(async()=>{ if(!NUVEM&&dados.link){ await carregar(); sincronizar(); 
 
 /* ---------- leitor ---------- */
 const TONS=[['Branco','#ffffff','#16120e'],['Creme','#fcf5e6','#1f1812'],['Sépia','#ead9b8','#2a1c10'],['Penumbra','#4a3d30','#efe0c4'],['Noite','#1a130d','#d8c6a4'],['Preto','#000000','#b09f84']];
-const LETRAS=[.85,1,1.15,1.3,1.5,1.75,2,2.3], ORIG=1;              // 1 = as páginas do PDF como estão
+const LETRAS=[.7,.75,.8,.85,.9,.95,1,1.05,1.1,1.15,1.2,1.25,1.3,1.4,1.5,1.6,1.75,1.9,2,2.15,2.3,2.5,2.75,3], ORIG=LETRAS.indexOf(1); // 1 = as páginas do PDF como estão
 const escolha=(k,max,normal)=>{ const n=parseInt(localStorage[k]??''); return n>=0&&n<=max?n:normal; };
-let tom=escolha('bibTom',TONS.length-1,localStorage.bibNoite==='1'?4:1), letra=escolha('bibLetra',LETRAS.length-1,ORIG);
+let tom=escolha('bibTom',TONS.length-1,localStorage.bibNoite==='1'?4:1), letra=LETRAS.indexOf(+localStorage.bibTamanho||[.85,1,1.15,1.3,1.5,1.75,2,2.3][localStorage.bibLetra]); // bibLetra: a escolha de quando só havia 8 tamanhos
+if(letra<0) letra=ORIG;
 const tomDe=()=>({papel:TONS[tom][1],tinta:TONS[tom][2]}), noite=()=>tom>2;
 
 /* outra letra: o texto do livro é composto de novo, em medidas de uma página com 420 de largura */
 let fluxo=null, fio=null;                                         // fluxo: páginas compostas (null = PDF); fio: [página do PDF, parágrafo, palavra] onde se vai
 const LV='"Iowan Old Style","Charis SIL","Palatino Linotype",Palatino,Georgia,serif', regua=document.createElement('canvas').getContext('2d'), largs=new Map();
+const tipoLetra=(h,f)=>`${h===2?'italic ':''}${h&&h!==2?600:400} ${f}px ${LV}`;                 // h: título; 2: itálico
 function largura(t,h){ // em relação ao tamanho da letra
-  const k=(h?'#':'')+t; let v=largs.get(k);
-  if(v===undefined){ regua.font=`${h?600:400} 100px ${LV}`; largs.set(k,v=regua.measureText(t).width/100); }
+  const k=(h===2?'/':h?'#':'')+t; let v=largs.get(k);
+  if(v===undefined){ regua.font=tipoLetra(h,100); largs.set(k,v=regua.measureText(t).width/100); }
   return v;
 }
 const textos=new Map();
@@ -788,36 +793,37 @@ function paginar({capa,itens},k,forma){
       if(y&&y+h>ch) nova(i,0);
       pg.pecas.push({foto:it.foto,x:(420-w)/2,y:topo+y,w,h}); y+=h+fs*.6; return;
     }
-    const h=it[0]==='h', f=h?Math.min(fs*1.4,34):fs, lh=f*1.42, esp=largura(' ',h)*f, ws=[]; let o=0;            // ws: [palavra, letra do parágrafo em que começa]
+    const h=it[0]==='h', f=h?Math.max(fs,Math.min(fs*1.4,34)):fs, lh=f*1.42, esp=largura(' ',h)*f, ws=[]; let o=0;            // ws: [palavra, letra do parágrafo em que começa, tipo de letra]
     for(let w of it[1].split(' ')){ // palavra maior do que a linha: parte-se
-      while(w.length>1&&largura(w,h)*f>cw){ let n=w.length-1; while(n>1&&largura(w.slice(0,n),h)*f>cw) n--; ws.push([w.slice(0,n),o]); w=w.slice(n); o+=n; }
-      ws.push([w,o]); o+=w.length+1;
+      const m=o+w.length/2, e=!h&&it[3]?.some(([a,b])=>a<=m&&m<b)?2:h;
+      while(w.length>1&&largura(w,e)*f>cw-fs*1.17){ let n=w.length-1; while(n>1&&largura(w.slice(0,n),e)*f>cw-fs*1.17) n--; ws.push([w.slice(0,n),o,e]); w=w.slice(n); o+=n; }
+      ws.push([w,o,e]); o+=w.length+1;
     }
     if(h){ if(y) y+=fs*1.8; if(y+lh+fs*1.42*3>ch) nova(i,0); }
     for(let a=0;a<ws.length;){
       const ent=!h&&a===0?fs*1.17:0; let n=a, soma=0;
-      while(n<ws.length){ const w=largura(ws[n][0],h)*f, q=soma+w+(n-a)*esp; if(n>a&&q>cw-ent) break; soma+=w; n++; }
+      while(n<ws.length){ const w=largura(ws[n][0],ws[n][2])*f, q=soma+w+(n-a)*esp; if(n>a&&q>cw-ent) break; soma+=w; n++; }
       if(y&&y+lh>ch+.1) nova(i,a);
       const vaos=n-a-1, sobra=cw-ent-soma, just=k<=1.4&&!h&&n<ws.length&&vaos>0&&sobra/vaos<esp*4; // com letra grande, alinhar dos dois lados abria buracos
       const v=just?sobra/vaos:esp; let x=h?(420-soma-vaos*esp)/2:mx+ent; const pal=[];
-      for(;a<n;a++){ pal.push([ws[a][0],x,ws[a][1]]); x+=largura(ws[a][0],h)*f+v; }
+      for(;a<n;a++){ pal.push([ws[a][0],x,ws[a][1],ws[a][2]]); x+=largura(ws[a][0],ws[a][2])*f+v; }
       pg.pecas.push({pal,y:topo+y+f*1.05,f,h,i}); y+=lh;
     }
     y+=h?fs:fs*.42;
   });
   return pgs;
 }
-async function desenharTexto(i,w){
+async function desenharTexto(i,w,h){
   const pg=fluxo[i], c=document.createElement('canvas'), x=c.getContext('2d'), alt=420/L.forma, {papel,tinta}=tomDe();
   await Promise.all(pg.pecas.map(q=>q.foto?.decode().catch(()=>{})));
-  c.width=w; c.height=Math.round(w/L.forma); x.scale(w/420,w/420);
+  c.width=w; c.height=h; x.scale(w/420,w/420);
   x.fillStyle=papel; x.fillRect(0,0,420,alt+1); x.fillStyle=tinta;
   for(const q of pg.pecas){
     if(q.foto){ if(!q.foto.naturalWidth) continue; x.globalAlpha=noite()?.7:1; x.drawImage(q.foto,q.x,q.y,q.w,q.h); x.globalAlpha=1; continue; }
-    x.font=`${q.h?600:400} ${q.f}px ${LV}`; for(const [t,px] of q.pal) x.fillText(t,px,q.y);
+    for(const [t,px,,e] of q.pal){ x.font=tipoLetra(e,q.f); x.fillText(t,px,q.y); }
   }
   x.font=`400 10px ${LV}`; x.textAlign='center'; x.globalAlpha=.7; x.fillText(i+1,210,alt-20); x.globalAlpha=1; await pintar(x,i);
-  return URL.createObjectURL(await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92)));
+  return URL.createObjectURL(await new Promise(ok=>c.toBlob(ok,'image/jpeg',.96)));
 }
 const antes=(a,b)=>a[0]-b[0]||a[1]-b[1];
 function paginaDoFio(){ // onde está agora o sítio em que se ia
@@ -857,7 +863,7 @@ function letrasDe(i){ // linhas da página: {y0, y1, cs: [[parágrafo, letra, x0
   return g.p.get(i);
 }
 async function letrasTexto(n){
-  return (fluxo[n].pecas||[]).filter(q=>q.pal).map(q=>({y0:q.y-q.f*.95,y1:q.y+q.f*.32,cs:q.pal.flatMap(([t,x,o])=>[...Array(t.length).keys()].map(k=>[q.i,o+k,x+largura(t.slice(0,k),q.h)*q.f,x+largura(t.slice(0,k+1),q.h)*q.f]))}));
+  return (fluxo[n].pecas||[]).filter(q=>q.pal).map(q=>({y0:q.y-q.f*.95,y1:q.y+q.f*.32,cs:q.pal.flatMap(([t,x,o,e])=>[...Array(t.length).keys()].map(k=>[q.i,o+k,x+largura(t.slice(0,k),e)*q.f,x+largura(t.slice(0,k+1),e)*q.f]))}));
 }
 async function letrasPdf(n){
   const it=itensDe(), pg=await (await documento()).getPage(n+1), vp=pg.getViewport({scale:420/pg.getViewport({scale:1}).width}), linhas=[];
@@ -1009,8 +1015,8 @@ for(let i=0,pai=$('folha');i<N;i++){ const t=el('div','tira'), f=el('div','face'
 function img(i){
   if(!existe(i)) return null;
   if(!imgs.has(i)){
-    const m=new Image(), w=Math.ceil(Math.min(2200,W*devicePixelRatio)/200)*200; m.alt=`Página ${i+1}`;
-    m.pronta=(fluxo&&!fluxo[i].capa?desenharTexto(i,w).then(u=>m.src=u):NUVEM?desenharPagina(i,w).then(u=>m.src=u):paginaPC(i,w).then(u=>m.src=u))
+    const m=new Image(), w=Math.round(Math.min(2200,W*devicePixelRatio)), h=Math.round(w*H/W); m.alt=`Página ${i+1}`;
+    m.pronta=(fluxo&&!fluxo[i].capa?desenharTexto(i,w,h).then(u=>m.src=u):NUVEM?desenharPagina(i,w,h).then(u=>m.src=u):paginaPC(i,w,h).then(u=>m.src=u))
       .then(()=>m.decode()).then(()=>true,()=>{ imgs.delete(i); return false; });
     imgs.set(i,m);
   }
@@ -1021,13 +1027,16 @@ function por(onde,i){ const m=img(i); $(onde).replaceChildren(...(m?[m]:[])); $(
 function luz(){
   $('leitor').classList.toggle('noite',noite()); $('leitor').style.setProperty('--papel',tomDe().papel);
   [...$('papeis').children].forEach((b,i)=>{ b.setAttribute('aria-checked',i===tom); b.tabIndex=i===tom?0:-1; }); $('qual').textContent=TONS[tom][0];
-  $('bmenos').disabled=letra===0; $('bmais').disabled=letra===LETRAS.length-1; $('quanto').textContent=letra===ORIG?'Original':Math.round(LETRAS[letra]*100)+'%';
+  $('bmenos').disabled=letra===0; $('bmais').disabled=letra===LETRAS.length-1; mostrarLetra(letra);
 }
 function mudarTom(i){ tom=i; localStorage.bibTom=i; luz(); if(L) medir(); }
-function mudarLetra(d){ letra=Math.max(0,Math.min(LETRAS.length-1,letra+d)); localStorage.bibLetra=letra; luz(); compor(); }
+function porLetra(n){ letra=Math.max(0,Math.min(LETRAS.length-1,n)); localStorage.bibTamanho=LETRAS[letra]; luz(); compor(); }
+const mudarLetra=d=>porLetra(letra+d), nomeLetra=n=>n===ORIG?'Original':Math.round(LETRAS[n]*100)+'%';
+function mostrarLetra(n){ const r=$('regra'); r.value=n; r.setAttribute('aria-valuetext',nomeLetra(n)); trilho(r); $('quanto').textContent=nomeLetra(n); }
 TONS.forEach(([nome,papel,tinta],i)=>{ const b=el('button','','Aa'); b.setAttribute('role','radio'); b.setAttribute('aria-label',nome); b.style.cssText=`background:${papel};color:${tinta}`; b.onclick=()=>mudarTom(i); $('papeis').append(b); });
 $('papeis').onkeydown=e=>{ const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key]; if(!d) return; e.preventDefault(); mudarTom((tom+d+TONS.length)%TONS.length); $('papeis').children[tom].focus(); };
 $('bmenos').onclick=()=>mudarLetra(-1); $('bmais').onclick=()=>mudarLetra(1);
+$('regra').max=LETRAS.length-1; $('regra').oninput=e=>mostrarLetra(+e.target.value); $('regra').onchange=e=>porLetra(+e.target.value); // o livro só se compõe ao largar
 const PAINEIS={ajustes:'baj',indice:'bcap',marcas:'bsub'}, aberto=()=>Object.keys(PAINEIS).find(k=>!$(k).classList.contains('fora'));
 function painel(qual){ for(const k in PAINEIS){ $(k).classList.toggle('fora',k!==qual); $(PAINEIS[k]).setAttribute('aria-expanded',k===qual); } }
 $('baj').onclick=()=>painel(aberto()==='ajustes'?null:'ajustes');
@@ -1039,9 +1048,11 @@ function medir(){
   fecharSel(); const pag=visivel(), w=innerWidth, h=innerHeight, f=L.forma;
   duplo=w>h&&w>=640&&tot()>1;
   const mx=duplo?34:w>600?22:0, my=w>600?20:0;
-  H=Math.floor(Math.min(h-my*2,(w-mx*2)/(duplo?2:1)/f)); W=Math.floor(H*f);
+  // medidas em pontos inteiros do ecrã, para a imagem da página não ser redimensionada, que a desfocava
+  const e=devicePixelRatio, ponto=x=>Math.round(x*e)/e;
+  H=Math.floor(Math.min(h-my*2,(w-mx*2)/(duplo?2:1)/f)*e)/e; W=Math.floor(H*f*e)/e;
   p=duplo?pag+pag%2:pag;
-  const b=$('livro'), T=W*(duplo?2:1), l=W/N; b.style.cssText=`width:${T}px;height:${H}px;margin:${-H/2}px 0 0 ${-T/2}px`;
+  const b=$('livro'), T=W*(duplo?2:1), l=W/N; b.style.cssText=`width:${T}px;height:${H}px;left:${ponto((w-T)/2)}px;top:${ponto((h-H)/2)}px`;
   b.className=duplo?'duplo':''; $('esq').hidden=!duplo;
   $('esq').style.cssText=`left:0;width:${W}px`; $('dir').style.cssText=`left:${duplo?W:0}px;width:${W}px`;
   tiras.forEach(({t},i)=>{ t.style.width=l+'px'; t.style.left=(i?l:0)+'px'; });
@@ -1065,7 +1076,7 @@ function contar(){
   const n=visivel()+1, dois=duplo&&p>0&&p<tot();
   $('conta').textContent=`${dois?n+'–'+(n+1):n} de ${tot()}`; $('cursor').value=n; trilho();
 }
-function trilho(){ const c=$('cursor'); c.style.setProperty('--k',(c.value-1)/Math.max(1,c.max-1)*100+'%'); }
+function trilho(c=$('cursor')){ c.style.setProperty('--k',(c.value-c.min)/Math.max(1,c.max-c.min)*100+'%'); }
 function gravar(){
   const v=visivel(), fim=p>=limite();                                // o PDF e a nuvem guardam a página do PDF; o sítio exato fica no aparelho
   if(fluxo){ const [i,w]=fluxo[v].ini; L.pos=fim?L.paginas-1:i<0?0:fluxo.itens[i][2]; fio=[L.pos,i,w]; } else{ L.pos=v; fio=[v]; }
@@ -1178,7 +1189,7 @@ function solta(e){
 $('leitor').addEventListener('contextmenu',e=>{ if(comNotas()) e.preventDefault(); });
 addEventListener('pointerup',solta); addEventListener('pointercancel',solta);
 addEventListener('keydown',e=>{
-  if(!L||e.target===$('cursor')||e.defaultPrevented) return;
+  if(!L||e.target.type==='range'||e.defaultPrevented) return;
   if(e.key==='Escape'&&sel){ fecharSel(); return; }
   if(e.key==='Escape'&&aberto()){ const b=PAINEIS[aberto()]; painel(null); $(b).focus(); return; }
   if(sel) return;
